@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Renk Atölyesi - Çizgisel Boyama</title>
+<style>
+  :root {
+    --bg-0: #090d16;
+    --bg-1: #111827;
+    --glass: rgba(20, 28, 46, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.11);
+    --neon-cyan: #22d3ee;
+    --neon-purple: #a855f7;
+    --neon-pink: #ec4899;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: radial-gradient(circle at 15% 10%, rgba(168, 85, 247, 0.18), transparent 40%),
+                radial-gradient(circle at 85% 90%, rgba(34, 211, 238, 0.16), transparent 45%),
+                var(--bg-0);
+    color: var(--text-main);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    touch-action: none;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100dvh;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: env(safe-area-inset-top, 8px) 10px env(safe-area-inset-bottom, 8px) 10px;
+    gap: 8px;
+  }
+
+  .glass-panel {
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .top-bar {
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .cat-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .cat-btn {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-muted);
+    padding: 7px 6px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .cat-btn.active {
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(168, 85, 247, 0.25));
+    border-color: rgba(34, 211, 238, 0.65);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.22);
+  }
+
+  .drawing-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    touch-action: pan-x;
+    padding-bottom: 2px;
+  }
+
+  .drawing-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .draw-chip {
+    flex: 0 0 auto;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    color: #cbd5e1;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .draw-chip.active {
+    background: var(--neon-cyan);
+    color: #06131f;
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+  }
+
+  .stage-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 2px;
+  }
+
+  .canvas-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 1 / 1;
+    background: #ffffff;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12),
+                0 16px 40px rgba(0, 0, 0, 0.55),
+                0 0 28px rgba(34, 211, 238, 0.12);
+    touch-action: none;
+  }
+
+  .canvas-frame canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  #lineCanvas {
+    pointer-events: none;
+  }
+
+  .bottom-bar {
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .tools-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .tool-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .icon-btn {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    height: 38px;
+    padding: 0 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.94);
+  }
+
+  .icon-btn.active {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(236, 72, 153, 0.3));
+    border-color: rgba(236, 72, 153, 0.75);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(236, 72, 153, 0.28);
+  }
+
+  .icon-btn.action-only {
+    width: 38px;
+    padding: 0;
+  }
+
+  .icon-btn:disabled {
+    opacity: 0.38;
+    pointer-events: none;
+  }
+
+  .icon-btn svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+
+  .size-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.26);
+    padding: 3px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: opacity 0.15s ease;
+  }
+
+  .size-group.hidden-group {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .size-btn {
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: transparent;
+    border-radius: 9px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+  }
+
+  .size-btn.active {
+    background: rgba(34, 211, 238, 0.24);
+    box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.7);
+  }
+
+  .size-dot {
+    border-radius: 50%;
+    background: #f8fafc;
+    display: block;
+  }
+
+  .palette-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    touch-action: pan-x;
+    padding: 3px 2px;
+  }
+
+  .palette-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .swatch {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    position: relative;
+  }
+
+  .swatch.active {
+    transform: scale(1.14);
+    border-color: #ffffff;
+    box-shadow: 0 0 0 2px var(--neon-cyan), 0 0 12px rgba(34, 211, 238, 0.55);
+  }
+
+  .color-picker-wrap {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: conic-gradient(#ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899, #ef4444);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .color-picker-wrap input {
+    position: absolute;
+    inset: -6px;
+    width: 44px;
+    height: 44px;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(34, 211, 238, 0.5);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 50;
+    pointer-events: none;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 420px) {
+    .icon-btn .btn-label {
+      display: none;
+    }
+    .icon-btn {
+      width: 38px;
+      padding: 0;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top-bar glass-panel">
+    <div class="cat-tabs" id="catTabs">
+      <button class="cat-btn active" data-cat="animals">🐾 Hayvanlar</button>
+      <button class="cat-btn" data-cat="fruits">🍓 Meyveler</button>
+      <button class="cat-btn" data-cat="shapes">🔷 Geometrik</button>
+    </div>
+    <div class="drawing-strip" id="drawingStrip"></div>
+  </header>
+
+  <main class="stage-wrap" id="stageWrap">
+    <div class="canvas-frame" id="canvasFrame">
+      <canvas id="paintCanvas"></canvas>
+      <canvas id="lineCanvas"></canvas>
+    </div>
+  </main>
+
+  <footer class="bottom-bar glass-panel">
+    <div class="tools-row">
+      <div class="tool-group">
+        <button class="icon-btn active" id="toolBrush" data-tool="brush" title="Fırça">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/><path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/></svg>
+          <span class="btn-label">Fırça</span>
+        </button>
+        <button class="icon-btn" id="toolBucket" data-tool="bucket" title="Doldur">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
+          <span class="btn-label">Kova</span>
+        </button>
+        <button class="icon-btn" id="toolEraser" data-tool="eraser" title="Silgi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+          <span class="btn-label">Silgi</span>
+        </button>
+      </div>
+
+      <div class="size-group" id="sizeGroup">
+        <button class="size-btn" data-size="14" title="İnce"><span class="size-dot" style="width:7px;height:7px;"></span></button>
+        <button class="size-btn active" data-size="28" title="Orta"><span class="size-dot" style="width:12px;height:12px;"></span></button>
+        <button class="size-btn" data-size="48" title="Kalın"><span class="size-dot" style="width:18px;height:18px;"></span></button>
+      </div>
+
+      <div class="tool-group">
+        <button class="icon-btn action-only" id="btnUndo" title="Geri Al" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button class="icon-btn action-only" id="btnClear" title="Temizle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        </button>
+        <button class="icon-btn action-only" id="btnSave" title="Kaydet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="palette-row" id="paletteRow"></div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const LOGICAL_SIZE = 600;
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const MAX_HISTORY = 15;
+
+  const circleD = (cx, cy, r) =>
+    `M ${cx - r} ${cy} A ${r} ${r} 0 1 0 ${cx + r} ${cy} A ${r} ${r} 0 1 0 ${cx - r} ${cy} Z`;
+
+  const ellipseD = (cx, cy, rx, ry) =>
+    `M ${cx - rx} ${cy} A ${rx} ${ry} 0 1 0 ${cx + rx} ${cy} A ${rx} ${ry} 0 1 0 ${cx - rx} ${cy} Z`;
+
+  const polyD = (pts) =>
+    'M ' + pts.map((p, i) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L ') + ' Z';
+
+  const regPolyPts = (cx, cy, r, sides, rotDeg = -90) => {
+    const pts = [];
+    const rad = (rotDeg * Math.PI) / 180;
+    for (let i = 0; i < sides; i++) {
+      const a = rad + (i * 2 * Math.PI) / sides;
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    return pts;
+  };
+
+  const starPts = (cx, cy, rOut, rIn, points = 5, rotDeg = -90) => {
+    const pts = [];
+    const rad = (rotDeg * Math.PI) / 180;
+    for (let i = 0; i < points * 2; i++) {
+      const r = i % 2 === 0 ? rOut : rIn;
+      const a = rad + (i * Math.PI) / points;
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    return pts;
+  };
+
+  const sectorD = (cx, cy, rInner, rOuter, startDeg, endDeg) => {
+    const s = (startDeg * Math.PI) / 180;
+    const e = (endDeg * Math.PI) / 180;
+    const large = endDeg - startDeg > 180 ? 1 : 0;
+    const x1 = cx + rOuter * Math.cos(s);
+    const y1 = cy + rOuter * Math.sin(s);
+    const x2 = cx + rOuter * Math.cos(e);
+    const y2 = cy + rOuter * Math.sin(e);
+    if (rInner <= 0) {
+      return `M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rOuter} ${rOuter} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`;
+    }
+    const x3 = cx + rInner * Math.cos(e);
+    const y3 = cy + rInner * Math.sin(e);
+    const x4 = cx + rInner * Math.cos(s);
+    const y4 = cy + rInner * Math.sin(s);
+    return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rOuter} ${rOuter} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${rInner} ${rInner} 0 ${large} 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z`;
+  };
+
+  const buildDrawings = () => {
+    const cat = {
+      id: 'cat',
+      name: 'Kedi',
+      regions: [
+        { d: 'M 390 455 C 465 455 510 385 495 315 C 485 275 450 280 455 315 C 462 365 435 415 390 420 Z' },
+        { d: 'M 215 170 L 185 85 L 265 130 Z', holes: [2] },
+        { d: 'M 218 152 L 202 108 L 248 134 Z' },
+        { d: 'M 385 170 L 415 85 L 335 130 Z', holes: [4] },
+        { d: 'M 382 152 L 398 108 L 352 134 Z' },
+        { d: 'M 210 325 C 185 375 185 465 215 495 L 385 495 C 415 465 415 375 390 325 Z', holes: [6] },
+        { d: ellipseD(300, 415, 58, 65) },
+        { d: 'M 235 312 Q 300 335 365 312 L 365 335 Q 300 358 235 335 Z' },
+        { d: circleD(300, 348, 13) },
+        { d: ellipseD(300, 222, 108, 92) },
+        { d: ellipseD(242, 496, 34, 22) },
+        { d: ellipseD(358, 496, 34, 22) }
+      ],
+      details: [
+        circleD(258, 212, 11),
+        circleD(342, 212, 11),
+        'M 288 238 L 312 238 L 300 250 Z',
+        'M 300 250 L 300 264 M 300 264 Q 285 276 274 265 M 300 264 Q 315 276 326 265',
+        'M 225 232 L 155 222 M 222 246 L 152 248 M 225 260 L 160 272',
+        'M 375 232 L 445 222 M 378 246 L 448 248 M 375 260 L 440 272',
+        'M 232 492 L 232 512 M 252 492 L 252 512 M 348 492 L 348 512 M 368 492 L 368 512'
+      ]
+    };
+
+    const fish = {
+      id: 'fish',
+      name: 'Balık',
+      regions: [
+        { d: 'M 425 300 L 535 195 Q 505 300 535 405 Z' },
+        { d: 'M 220 205 Q 305 115 380 205 Z' },
+        { d: 'M 245 398 Q 305 468 355 398 Z' },
+        { d: 'M 95 300 C 135 205 245 185 335 205 L 335 395 C 245 415 135 395 95 300 Z', holes: [6] },
+        { d: 'M 335 205 C 380 218 415 255 435 300 C 415 345 380 382 335 395 Z' },
+        { d: 'M 205 200 Q 235 300 205 400 L 255 403 Q 285 300 255 197 Z' },
+        { d: 'M 250 310 Q 300 285 322 335 Q 275 352 250 310 Z' },
+        { d: circleD(108, 178, 18) },
+        { d: circleD(142, 132, 13) },
+        { d: circleD(95, 118, 9) }
+      ],
+      details: [
+        circleD(158, 272, 14),
+        circleD(155, 270, 5),
+        'M 105 320 Q 135 338 162 322'
+      ]
+    };
+
+    const butterfly = {
+      id: 'butterfly',
+      name: 'Kelebek',
+      regions: [
+        { d: 'M 284 260 C 215 135 80 115 72 225 C 65 295 145 325 278 310 Z', holes: [4, 5] },
+        { d: 'M 316 260 C 385 135 520 115 528 225 C 535 295 455 325 322 310 Z', holes: [6, 7] },
+        { d: 'M 280 312 C 175 325 110 385 145 455 C 180 515 268 470 286 385 Z', holes: [8] },
+        { d: 'M 320 312 C 425 325 490 385 455 455 C 420 515 332 470 314 385 Z', holes: [9] },
+        { d: circleD(155, 215, 34) },
+        { d: circleD(220, 265, 20) },
+        { d: circleD(445, 215, 34) },
+        { d: circleD(380, 265, 20) },
+        { d: circleD(205, 415, 28) },
+        { d: circleD(395, 415, 28) },
+        { d: ellipseD(300, 330, 20, 105) },
+        { d: circleD(300, 202, 26) }
+      ],
+      details: [
+        'M 288 180 Q 255 118 222 115',
+        circleD(218, 115, 6),
+        'M 312 180 Q 345 118 378 115',
+        circleD(382, 115, 6),
+        circleD(291, 198, 4),
+        circleD(309, 198, 4),
+        'M 290 212 Q 300 220 310 212'
+      ]
+    };
+
+    const turtle = {
+      id: 'turtle',
+      name: 'Kaplumbağa',
+      regions: [
+        { d: 'M 435 335 C 465 275 538 275 545 325 C 550 365 505 385 445 370 Z' },
+        { d: 'M 145 365 L 88 380 L 145 398 Z' },
+        { d: 'M 175 390 L 155 475 L 222 475 L 235 395 Z' },
+        { d: 'M 355 395 L 368 475 L 435 475 L 415 390 Z' },
+        { d: 'M 135 375 C 145 352 445 352 455 375 C 455 405 135 405 135 375 Z' },
+        { d: 'M 150 358 C 165 210 425 210 440 358 Z', holes: [6, 7, 8, 9] },
+        { d: polyD([[255, 240], [335, 240], [358, 295], [335, 345], [255, 345], [232, 295]]) },
+        { d: polyD([[175, 345], [222, 345], [238, 295], [202, 260], [168, 295]]) },
+        { d: polyD([[415, 345], [368, 345], [352, 295], [388, 260], [422, 295]]) },
+        { d: polyD([[255, 228], [335, 228], [322, 200], [268, 200]]) }
+      ],
+      details: [
+        circleD(506, 315, 8),
+        'M 505 352 Q 524 358 536 346'
+      ]
+    };
+
+    const owl = {
+      id: 'owl',
+      name: 'Baykuş',
+      regions: [
+        { d: 'M 218 158 L 195 92 L 265 132 Z' },
+        { d: 'M 382 158 L 405 92 L 335 132 Z' },
+        { d: 'M 215 478 L 245 478 L 258 518 L 202 518 Z' },
+        { d: 'M 355 478 L 385 478 L 398 518 L 342 518 Z' },
+        { d: 'M 178 275 C 130 305 125 405 182 442 Z' },
+        { d: 'M 422 275 C 470 305 475 405 418 442 Z' },
+        { d: ellipseD(300, 315, 132, 175), holes: [7, 8, 9, 10] },
+        { d: ellipseD(300, 378, 82, 92) },
+        { d: circleD(248, 228, 42) },
+        { d: circleD(352, 228, 42) },
+        { d: polyD([[300, 250], [278, 286], [300, 316], [322, 286]]) }
+      ],
+      details: [
+        circleD(248, 228, 16),
+        circleD(352, 228, 16),
+        'M 258 345 Q 272 362 286 345 M 314 345 Q 328 362 342 345',
+        'M 245 385 Q 262 402 279 385 M 283 385 Q 300 402 317 385 M 321 385 Q 338 402 355 385',
+        'M 268 425 Q 284 442 300 425 M 300 425 Q 316 442 332 425'
+      ]
+    };
+
+    const apple = {
+      id: 'apple',
+      name: 'Elma',
+      regions: [
+        { d: 'M 288 188 L 294 98 L 318 98 L 312 188 Z' },
+        { d: 'M 314 142 C 355 92 430 98 442 145 C 402 185 342 178 314 142 Z' },
+        { d: 'M 288 150 C 252 108 188 118 180 158 C 215 190 264 182 288 150 Z' },
+        { d: 'M 300 192 C 215 152 115 215 128 338 C 140 455 225 518 300 486 C 375 518 460 455 472 338 C 485 215 385 152 300 192 Z', holes: [4] },
+        { d: 'M 195 245 C 172 275 168 322 185 352 C 204 348 214 302 222 260 C 216 244 205 240 195 245 Z' }
+      ],
+      details: [
+        'M 326 144 Q 382 135 428 144',
+        'M 276 152 Q 232 146 192 155'
+      ]
+    };
+
+    const watermelon = {
+      id: 'watermelon',
+      name: 'Karpuz',
+      regions: [
+        { d: 'M 70 250 A 230 230 0 0 0 530 250 L 498 250 A 198 198 0 0 1 102 250 Z' },
+        { d: 'M 102 250 A 198 198 0 0 0 498 250 L 474 250 A 174 174 0 0 1 126 250 Z' },
+        { d: 'M 126 250 A 174 174 0 0 0 474 250 Z', holes: [3, 4, 5, 6, 7, 8] },
+        { d: ellipseD(205, 315, 11, 20) },
+        { d: ellipseD(268, 358, 11, 20) },
+        { d: ellipseD(332, 358, 11, 20) },
+        { d: ellipseD(395, 315, 11, 20) },
+        { d: ellipseD(300, 295, 11, 20) },
+        { d: ellipseD(248, 288, 10, 18) }
+      ],
+      details: []
+    };
+
+    const strawberry = {
+      id: 'strawberry',
+      name: 'Çilek',
+      regions: [
+        { d: 'M 288 145 L 292 80 L 312 80 L 316 145 Z' },
+        { d: 'M 162 232 C 138 335 232 515 300 515 C 368 515 462 335 438 232 C 415 178 185 178 162 232 Z', holes: [5, 6, 7, 8, 9, 10, 11] },
+        { d: 'M 300 148 C 250 132 185 152 152 212 C 202 212 255 205 300 182 Z' },
+        { d: 'M 300 148 C 350 132 415 152 448 212 C 398 212 345 205 300 182 Z' },
+        { d: 'M 248 185 L 300 245 L 352 185 L 300 152 Z' },
+        { d: ellipseD(222, 282, 10, 16) },
+        { d: ellipseD(300, 295, 10, 16) },
+        { d: ellipseD(378, 282, 10, 16) },
+        { d: ellipseD(252, 362, 10, 16) },
+        { d: ellipseD(348, 362, 10, 16) },
+        { d: ellipseD(300, 425, 10, 16) },
+        { d: ellipseD(300, 355, 9, 15) }
+      ],
+      details: []
+    };
+
+    const grapes = {
+      id: 'grapes',
+      name: 'Üzüm',
+      regions: [
+        { d: 'M 290 165 L 296 82 L 314 82 L 310 165 Z' },
+        { d: 'M 308 128 C 355 82 435 95 445 148 C 402 185 338 174 308 128 Z' },
+        { d: 'M 292 132 C 248 88 175 102 165 152 C 208 186 264 174 292 132 Z' },
+        { d: circleD(225, 222, 42) },
+        { d: circleD(300, 215, 42) },
+        { d: circleD(375, 222, 42) },
+        { d: circleD(192, 292, 42) },
+        { d: circleD(265, 288, 42) },
+        { d: circleD(335, 288, 42) },
+        { d: circleD(408, 292, 42) },
+        { d: circleD(232, 362, 42) },
+        { d: circleD(300, 358, 42) },
+        { d: circleD(368, 362, 42) },
+        { d: circleD(266, 430, 42) },
+        { d: circleD(334, 430, 42) },
+        { d: circleD(300, 495, 42) }
+      ],
+      details: [
+        'M 322 132 Q 382 128 430 144',
+        'M 278 136 Q 225 132 180 148'
+      ]
+    };
+
+    const pineappleRegions = [
+      { d: 'M 300 212 L 265 78 L 335 78 Z' },
+      { d: 'M 275 215 L 185 112 L 262 155 Z' },
+      { d: 'M 325 215 L 415 112 L 338 155 Z' },
+      { d: 'M 248 225 L 152 175 L 235 192 Z' },
+      { d: 'M 352 225 L 448 175 L 365 192 Z' }
+    ];
+    const pRows = [225, 295, 365, 435, 505];
+    const pCols = [
+      [215, 300, 385],
+      [180, 260, 340, 420],
+      [180, 260, 340, 420],
+      [215, 300, 385]
+    ];
+    for (let r = 0; r < 4; r++) {
+      const yTop = pRows[r];
+      const yBot = pRows[r + 1];
+      const yMid = (yTop + yBot) / 2;
+      const xs = pCols[r];
+      for (let c = 0; c < xs.length - 1; c++) {
+        const xL = xs[c];
+        const xR = xs[c + 1];
+        const xM = (xL + xR) / 2;
+        pineappleRegions.push({
+          d: polyD([[xM, yTop], [xR, yMid], [xM, yBot], [xL, yMid]])
+        });
+      }
+    }
+    const pineapple = {
+      id: 'pineapple',
+      name: 'Ananas',
+      regions: pineappleRegions,
+      details: []
+    };
+
+    const triPts = [[300, 80], [515, 485], [85, 485]];
+    const mAB = [407.5, 282.5];
+    const mBC = [300, 485];
+    const mCA = [192.5, 282.5];
+    const cT = [300, 350];
+    const triangle = {
+      id: 'triangle',
+      name: 'Üçgen',
+      regions: [
+        { d: polyD([triPts[0], mAB, mCA]) },
+        { d: polyD([mCA, mBC, triPts[2]]) },
+        { d: polyD([mAB, triPts[1], mBC]) },
+        { d: polyD([mCA, mAB, cT]) },
+        { d: polyD([mAB, mBC, cT]) },
+        { d: polyD([mBC, mCA, cT]) }
+      ],
+      details: []
+    };
+
+    const circleRegions = [{ d: circleD(300, 300, 72) }];
+    for (let i = 0; i < 6; i++) {
+      circleRegions.push({ d: sectorD(300, 300, 72, 152, i * 60, (i + 1) * 60) });
+    }
+    for (let i = 0; i < 8; i++) {
+      circleRegions.push({ d: sectorD(300, 300, 152, 235, i * 45, (i + 1) * 45) });
+    }
+    const circleShape = {
+      id: 'circle',
+      name: 'Daire',
+      regions: circleRegions,
+      details: []
+    };
+
+    const pOut = regPolyPts(300, 312, 232, 5, -90);
+    const pIn = regPolyPts(300, 312, 112, 5, -90);
+    const pentagonRegions = [{ d: polyD(pIn) }];
+    for (let i = 0; i < 5; i++) {
+      const n = (i + 1) % 5;
+      pentagonRegions.push({ d: polyD([pOut[i], pOut[n], pIn[n], pIn[i]]) });
+    }
+    const pentagon = {
+      id: 'pentagon',
+      name: 'Beşgen',
+      regions: pentagonRegions,
+      details: []
+    };
+
+    const hOut = regPolyPts(300, 300, 230, 6, -90);
+    const hIn = regPolyPts(300, 300, 115, 6, -90);
+    const hexRegions = [];
+    for (let i = 0; i < 6; i++) {
+      const n = (i + 1) % 6;
+      hexRegions.push({ d: polyD([[300, 300], hIn[i], hIn[n]]) });
+      hexRegions.push({ d: polyD([hIn[i], hOut[i], hOut[n], hIn[n]]) });
+    }
+    const hexagon = {
+      id: 'hexagon',
+      name: 'Altıgen',
+      regions: hexRegions,
+      details: []
+    };
+
+    const polygons = {
+      id: 'polygons',
+      name: 'Çokgenler',
+      regions: [
+        { d: polyD(starPts(168, 162, 92, 42, 5, -90)) },
+        { d: polyD([[338, 86], [516, 86], [516, 236], [338, 236]]) },
+        { d: polyD([[84, 308], [262, 308], [262, 400], [84, 400]]) },
+        { d: polyD([[122, 434], [224, 434], [262, 520], [84, 520]]) },
+        { d: polyD([[342, 295], [408, 365], [342, 435], [276, 365]]) },
+        { d: polyD(regPolyPts(465, 415, 76, 8, 22.5)) }
+      ],
+      details: []
+    };
+
+    return {
+      animals: [cat, fish, butterfly, turtle, owl],
+      fruits: [apple, watermelon, strawberry, grapes, pineapple],
+      shapes: [triangle, circleShape, pentagon, hexagon, polygons]
+    };
+  };
+
+  const CATEGORIES = buildDrawings();
+
+  const PALETTE = [
+    '#ef4444', '#f97316', '#f59e0b', '#eab308', '#84cc16', '#22c55e',
+    '#10b981', '#06b6d4', '#3b82f6', '#6366f1', '#8b5cf6', '#d946ef',
+    '#ec4899', '#fb7185', '#fca5a5', '#fde047', '#93c5fd', '#a7f3d0',
+    '#78350f', '#9ca3af', '#1e293b', '#ffffff'
+  ];
+
+  const paintCanvas = document.getElementById('paintCanvas');
+  const lineCanvas = document.getElementById('lineCanvas');
+  const canvasFrame = document.getElementById('canvasFrame');
+  const stageWrap = document.getElementById('stageWrap');
+  const drawingStrip = document.getElementById('drawingStrip');
+  const paletteRow = document.getElementById('paletteRow');
+  const sizeGroup = document.getElementById('sizeGroup');
+  const btnUndo = document.getElementById('btnUndo');
+  const btnClear = document.getElementById('btnClear');
+  const btnSave = document.getElementById('btnSave');
+  const toastEl = document.getElementById('toast');
+
+  const paintCtx = paintCanvas.getContext('2d', { willReadFrequently: true });
+  const lineCtx = lineCanvas.getContext('2d');
+
+  paintCanvas.width = LOGICAL_SIZE * DPR;
+  paintCanvas.height = LOGICAL_SIZE * DPR;
+  lineCanvas.width = LOGICAL_SIZE * DPR;
+  lineCanvas.height = LOGICAL_SIZE * DPR;
+
+  paintCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  lineCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  let currentCat = 'animals';
+  let currentDrawing = null;
+  let compiledRegions = [];
+  let compiledDetails = [];
+  let activeTool = 'brush';
+  let activeColor = PALETTE[0];
+  let brushSize = 28;
+  let history = [];
+  let isDrawing = false;
+  let activeRegion = null;
+  let lastPt = null;
+  let activePointerId = null;
+  let toastTimer = null;
+
+  const showToast = (msg) => {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  };
+
+  const fitCanvasFrame = () => {
+    const rect = stageWrap.getBoundingClientRect();
+    const side = Math.floor(Math.min(rect.width, rect.height));
+    if (side > 0) {
+      canvasFrame.style.width = side + 'px';
+      canvasFrame.style.height = side + 'px';
+    }
+  };
+
+  const compileDrawing = (drawing) => {
+    compiledRegions = drawing.regions.map((r) => {
+      const path = new Path2D(r.d);
+      let clipD = r.d;
+      if (r.holes && r.holes.length) {
+        for (const hIdx of r.holes) {
+          if (drawing.regions[hIdx]) {
+            clipD += ' ' + drawing.regions[hIdx].d;
+          }
+        }
+      }
+      return {
+        path,
+        clipPath: new Path2D(clipD)
+      };
+    });
+    compiledDetails = (drawing.details || []).map((d) => new Path2D(d));
+  };
+
+  const renderLines = () => {
+    lineCtx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+    lineCtx.lineJoin = 'round';
+    lineCtx.lineCap = 'round';
+    lineCtx.strokeStyle = '#0f172a';
+    lineCtx.lineWidth = 4.2;
+    for (let i = 0; i < compiledRegions.length; i++) {
+      lineCtx.stroke(compiledRegions[i].path);
+    }
+    lineCtx.lineWidth = 3.2;
+    for (let i = 0; i < compiledDetails.length; i++) {
+      lineCtx.stroke(compiledDetails[i]);
+    }
+  };
+
+  const clearPaintSurface = () => {
+    paintCtx.save();
+    paintCtx.setTransform(1, 0, 0, 1, 0, 0);
+    paintCtx.fillStyle = '#ffffff';
+    paintCtx.fillRect(0, 0, paintCanvas.width, paintCanvas.height);
+    paintCtx.restore();
+  };
+
+  const updateUndoBtn = () => {
+    btnUndo.disabled = history.length === 0;
+  };
+
+  const pushHistory = () => {
+    try {
+      const snap = paintCtx.getImageData(0, 0, paintCanvas.width, paintCanvas.height);
+      history.push(snap);
+      if (history.length > MAX_HISTORY) {
+        history.shift();
+      }
+      updateUndoBtn();
+    } catch (e) {}
+  };
+
+  const undo = () => {
+    if (!history.length) return;
+    const snap = history.pop();
+    paintCtx.putImageData(snap, 0, 0);
+    updateUndoBtn();
+  };
+
+  const loadDrawing = (drawing) => {
+    currentDrawing = drawing;
+    history = [];
+    updateUndoBtn();
+    compileDrawing(drawing);
+    clearPaintSurface();
+    renderLines();
+    renderDrawingStrip();
+  };
+
+  const getLogicalPoint = (e) => {
+    const rect = paintCanvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) / rect.width) * LOGICAL_SIZE,
+      y: ((e.clientY - rect.top) / rect.height) * LOGICAL_SIZE
+    };
+  };
+
+  const hitTestRegion = (x, y) => {
+    const px = x * DPR;
+    const py = y * DPR;
+    for (let i = compiledRegions.length - 1; i >= 0; i--) {
+      if (paintCtx.isPointInPath(compiledRegions[i].path, px, py)) {
+        return compiledRegions[i];
+      }
+    }
+    return null;
+  };
+
+  const drawSegment = (region, p1, p2) => {
+    paintCtx.save();
+    paintCtx.clip(region.clipPath, 'evenodd');
+    paintCtx.beginPath();
+    paintCtx.moveTo(p1.x, p1.y);
+    paintCtx.lineTo(p2.x, p2.y);
+    paintCtx.strokeStyle = activeTool === 'eraser' ? '#ffffff' : activeColor;
+    paintCtx.lineWidth = brushSize;
+    paintCtx.lineCap = 'round';
+    paintCtx.lineJoin = 'round';
+    paintCtx.stroke();
+    paintCtx.restore();
+  };
+
+  const fillRegion = (region) => {
+    paintCtx.save();
+    paintCtx.clip(region.clipPath, 'evenodd');
+    paintCtx.fillStyle = activeColor;
+    paintCtx.fillRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+    paintCtx.restore();
+  };
+
+  paintCanvas.addEventListener('pointerdown', (e) => {
+    if (activePointerId !== null) return;
+    const pt = getLogicalPoint(e);
+    const region = hitTestRegion(pt.x, pt.y);
+    if (!region) return;
+
+    activePointerId = e.pointerId;
+    paintCanvas.setPointerCapture(e.pointerId);
+    pushHistory();
+
+    if (activeTool === 'bucket') {
+      fillRegion(region);
+      activePointerId = null;
+      return;
+    }
+
+    isDrawing = true;
+    activeRegion = region;
+    lastPt = pt;
+    drawSegment(activeRegion, pt, { x: pt.x + 0.01, y: pt.y + 0.01 });
+  });
+
+  paintCanvas.addEventListener('pointermove', (e) => {
+    if (!isDrawing || e.pointerId !== activePointerId || !activeRegion) return;
+    const pt = getLogicalPoint(e);
+    drawSegment(activeRegion, lastPt, pt);
+    lastPt = pt;
+  });
+
+  const endPointer = (e) => {
+    if (e.pointerId !== activePointerId) return;
+    isDrawing = false;
+    activeRegion = null;
+    lastPt = null;
+    activePointerId = null;
+  };
+
+  paintCanvas.addEventListener('pointerup', endPointer);
+  paintCanvas.addEventListener('pointercancel', endPointer);
+
+  const renderDrawingStrip = () => {
+    drawingStrip.innerHTML = '';
+    const list = CATEGORIES[currentCat];
+    list.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.className = 'draw-chip' + (currentDrawing && currentDrawing.id === item.id ? ' active' : '');
+      btn.textContent = item.name;
+      btn.addEventListener('click', () => loadDrawing(item));
+      drawingStrip.appendChild(btn);
+    });
+  };
+
+  document.getElementById('catTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.cat-btn');
+    if (!btn) return;
+    const cat = btn.dataset.cat;
+    if (cat === currentCat) return;
+    currentCat = cat;
+    document.querySelectorAll('.cat-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    loadDrawing(CATEGORIES[currentCat][0]);
+  });
+
+  const setTool = (tool) => {
+    activeTool = tool;
+    document.querySelectorAll('[data-tool]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tool === tool);
+    });
+    sizeGroup.classList.toggle('hidden-group', tool === 'bucket');
+  };
+
+  document.querySelectorAll('[data-tool]').forEach((btn) => {
+    btn.addEventListener('click', () => setTool(btn.dataset.tool));
+  });
+
+  document.querySelectorAll('.size-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      brushSize = Number(btn.dataset.size);
+      document.querySelectorAll('.size-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  btnUndo.addEventListener('click', undo);
+
+  btnClear.addEventListener('click', () => {
+    pushHistory();
+    clearPaintSurface();
+    showToast('Tuval temizlendi');
+  });
+
+  btnSave.addEventListener('click', () => {
+    try {
+      const out = document.createElement('canvas');
+      out.width = paintCanvas.width;
+      out.height = paintCanvas.height;
+      const oCtx = out.getContext('2d');
+      oCtx.drawImage(paintCanvas, 0, 0);
+      oCtx.drawImage(lineCanvas, 0, 0);
+      const link = document.createElement('a');
+      link.download = `boyama-${currentDrawing ? currentDrawing.id : 'resim'}.png`;
+      link.href = out.toDataURL('image/png');
+      link.click();
+      showToast('Resim PNG olarak kaydedildi');
+    } catch (err) {
+      showToast('Kaydetme başarısız oldu');
+    }
+  });
+
+  const renderPalette = () => {
+    paletteRow.innerHTML = '';
+    PALETTE.forEach((color, idx) => {
+      const sw = document.createElement('button');
+      sw.className = 'swatch' + (idx === 0 ? ' active' : '');
+      sw.style.background = color;
+      sw.setAttribute('aria-label', color);
+      sw.addEventListener('click', () => {
+        activeColor = color;
+        if (activeTool === 'eraser') setTool('brush');
+        paletteRow.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+      });
+      paletteRow.appendChild(sw);
+    });
+
+    const pickerWrap = document.createElement('label');
+    pickerWrap.className = 'color-picker-wrap';
+    pickerWrap.title = 'Özel Renk';
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.value = activeColor;
+    input.addEventListener('input', (e) => {
+      activeColor = e.target.value;
+      if (activeTool === 'eraser') setTool('brush');
+      paletteRow.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+    });
+    pickerWrap.appendChild(input);
+    paletteRow.appendChild(pickerWrap);
+  };
+
+  window.addEventListener('resize', fitCanvasFrame);
+  renderPalette();
+  fitCanvasFrame();
+  loadDrawing(CATEGORIES.animals[0]);
+})();
+</script>
+</body>
+</html>
