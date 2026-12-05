@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Renk Atölyesi - Çizgisel Boyama</title>
+<title>Çiz ve Boya Stüdyosu</title>
 <style>
   :root {
-    --bg-0: #090d16;
-    --bg-1: #111827;
-    --glass: rgba(20, 28, 46, 0.72);
-    --glass-border: rgba(255, 255, 255, 0.11);
-    --neon-cyan: #22d3ee;
-    --neon-purple: #a855f7;
-    --neon-pink: #ec4899;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
+    --bg: #0b0f1a;
+    --glass: rgba(17, 24, 39, 0.78);
+    --glass-strong: rgba(15, 23, 42, 0.94);
+    --border: rgba(255, 255, 255, 0.11);
+    --cyan: #22d3ee;
+    --violet: #a855f7;
+    --emerald: #10b981;
+    --text: #f8fafc;
+    --muted: #94a3b8;
   }
 
   * {
@@ -22,6 +22,7 @@
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
   html, body {
@@ -30,10 +31,11 @@
     width: 100%;
     height: 100dvh;
     overflow: hidden;
-    background: radial-gradient(circle at 15% 10%, rgba(168, 85, 247, 0.18), transparent 40%),
-                radial-gradient(circle at 85% 90%, rgba(34, 211, 238, 0.16), transparent 45%),
-                var(--bg-0);
-    color: var(--text-main);
+    background: radial-gradient(circle at 12% 8%, rgba(168, 85, 247, 0.2), transparent 38%),
+                radial-gradient(circle at 88% 92%, rgba(34, 211, 238, 0.16), transparent 42%),
+                radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.06), transparent 55%),
+                var(--bg);
+    color: var(--text);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     touch-action: none;
   }
@@ -49,85 +51,139 @@
     gap: 8px;
   }
 
-  .glass-panel {
+  .glass {
     background: var(--glass);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
     border-radius: 18px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
   }
 
   .top-bar {
-    padding: 8px 10px;
     display: flex;
-    flex-direction: column;
-    gap: 7px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
     flex-shrink: 0;
   }
 
-  .cat-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+  .shape-trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(168, 85, 247, 0.18));
+    color: #fff;
+    padding: 7px 12px;
+    border-radius: 13px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    min-width: 0;
   }
 
-  .cat-btn {
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text-muted);
-    padding: 7px 6px;
-    border-radius: 12px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.18s ease;
+  .shape-trigger:active {
+    transform: scale(0.96);
+  }
+
+  .shape-trigger-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.15;
+    min-width: 0;
+  }
+
+  .shape-trigger-cat {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--cyan);
+    font-weight: 700;
+  }
+
+  .shape-trigger-name {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-pill {
+    flex: 1 1 auto;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-  }
-
-  .cat-btn.active {
-    background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(168, 85, 247, 0.25));
-    border-color: rgba(34, 211, 238, 0.65);
-    color: #fff;
-    box-shadow: 0 0 14px rgba(34, 211, 238, 0.22);
-  }
-
-  .drawing-strip {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    touch-action: pan-x;
-    padding-bottom: 2px;
-  }
-
-  .drawing-strip::-webkit-scrollbar {
-    display: none;
-  }
-
-  .draw-chip {
-    flex: 0 0 auto;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    gap: 8px;
     background: rgba(255, 255, 255, 0.05);
-    color: #cbd5e1;
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    white-space: nowrap;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 13px;
+    padding: 7px 10px;
+    min-width: 0;
   }
 
-  .draw-chip.active {
-    background: var(--neon-cyan);
-    color: #06131f;
-    border-color: var(--neon-cyan);
-    box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+  .phase-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+    flex-shrink: 0;
+  }
+
+  .phase-dot.paint {
+    background: var(--emerald);
+    box-shadow: 0 0 10px var(--emerald);
+  }
+
+  .progress-track {
+    flex: 1 1 auto;
+    height: 7px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+    max-width: 110px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--violet));
+    border-radius: 999px;
+    transition: width 0.12s linear;
+  }
+
+  .progress-fill.paint {
+    background: linear-gradient(90deg, var(--emerald), var(--cyan));
+  }
+
+  .pct-text {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #fff;
+    min-width: 34px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mute-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .mute-btn:active {
+    transform: scale(0.94);
   }
 
   .stage-wrap {
@@ -144,16 +200,14 @@
     position: relative;
     width: 100%;
     height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    aspect-ratio: 1 / 1;
     background: #ffffff;
-    border-radius: 22px;
+    border-radius: 24px;
     overflow: hidden;
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12),
-                0 16px 40px rgba(0, 0, 0, 0.55),
-                0 0 28px rgba(34, 211, 238, 0.12);
+                0 18px 46px rgba(0, 0, 0, 0.58),
+                0 0 32px rgba(34, 211, 238, 0.14);
     touch-action: none;
+    cursor: none;
   }
 
   .canvas-frame canvas {
@@ -165,16 +219,104 @@
     touch-action: none;
   }
 
-  #lineCanvas {
+  #strokeCanvas, #lineCanvas, #fxCanvas {
     pointer-events: none;
   }
 
-  .bottom-bar {
+  .hold-badge {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translate3d(-50%, 0, 0);
+    background: rgba(11, 15, 26, 0.84);
+    border: 1px solid rgba(34, 211, 238, 0.45);
+    color: #f8fafc;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 6;
+  }
+
+  .hold-badge.hidden {
+    opacity: 0;
+    transform: translate3d(-50%, 10px, 0);
+  }
+
+  .hold-pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    animation: pulse 1.2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.6); opacity: 0.45; }
+  }
+
+  .pencil-cursor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 74px;
+    height: 74px;
+    pointer-events: none;
+    z-index: 8;
+    will-change: transform, opacity;
+    transform: translate3d(-200px, -200px, 0);
+    opacity: 0;
+    transition: opacity 0.14s ease;
+  }
+
+  .pencil-cursor.visible {
+    opacity: 1;
+  }
+
+  .pencil-inner {
+    width: 100%;
+    height: 100%;
+    transform-origin: 0px 74px;
+    transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.32));
+  }
+
+  .pencil-cursor.lifted .pencil-inner {
+    transform: translate3d(5px, -8px, 0) rotate(5deg);
+  }
+
+  .pencil-cursor.drawing .pencil-inner {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  .pencil-cursor.bucket-pop .pencil-inner {
+    transform: translate3d(0, -6px, 0) scale(1.08) rotate(-8deg);
+  }
+
+  .bottom-dock {
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .paint-bar {
     padding: 9px 10px;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    flex-shrink: 0;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .paint-bar.phase1-locked {
+    opacity: 0.42;
+    pointer-events: none;
+    filter: grayscale(0.4);
   }
 
   .tools-row {
@@ -182,7 +324,6 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    flex-wrap: nowrap;
   }
 
   .tool-group {
@@ -191,7 +332,7 @@
     gap: 5px;
   }
 
-  .icon-btn {
+  .tool-btn {
     border: 1px solid rgba(255, 255, 255, 0.1);
     background: rgba(255, 255, 255, 0.06);
     color: #e2e8f0;
@@ -199,37 +340,37 @@
     padding: 0 10px;
     border-radius: 12px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
-    transition: all 0.15s ease;
+    transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease;
   }
 
-  .icon-btn:active {
-    transform: scale(0.94);
+  .tool-btn:active {
+    transform: scale(0.93);
   }
 
-  .icon-btn.active {
-    background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(236, 72, 153, 0.3));
-    border-color: rgba(236, 72, 153, 0.75);
+  .tool-btn.active {
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.26), rgba(168, 85, 247, 0.28));
+    border-color: rgba(34, 211, 238, 0.78);
     color: #fff;
-    box-shadow: 0 0 12px rgba(236, 72, 153, 0.28);
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.26);
   }
 
-  .icon-btn.action-only {
+  .tool-btn.icon-only {
     width: 38px;
     padding: 0;
   }
 
-  .icon-btn:disabled {
-    opacity: 0.38;
+  .tool-btn:disabled {
+    opacity: 0.34;
     pointer-events: none;
   }
 
-  .icon-btn svg {
+  .tool-btn svg {
     width: 17px;
     height: 17px;
     flex-shrink: 0;
@@ -238,15 +379,15 @@
   .size-group {
     display: flex;
     align-items: center;
-    gap: 4px;
-    background: rgba(0, 0, 0, 0.26);
+    gap: 3px;
+    background: rgba(0, 0, 0, 0.28);
     padding: 3px;
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     transition: opacity 0.15s ease;
   }
 
-  .size-group.hidden-group {
+  .size-group.dim {
     opacity: 0.3;
     pointer-events: none;
   }
@@ -261,12 +402,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.15s ease;
   }
 
   .size-btn.active {
     background: rgba(34, 211, 238, 0.24);
-    box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.7);
+    box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.72);
   }
 
   .size-dot {
@@ -295,34 +435,30 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.22);
+    border: 2px solid rgba(255, 255, 255, 0.25);
     cursor: pointer;
     transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
-    position: relative;
   }
 
   .swatch.active {
-    transform: scale(1.14);
+    transform: scale(1.15);
     border-color: #ffffff;
-    box-shadow: 0 0 0 2px var(--neon-cyan), 0 0 12px rgba(34, 211, 238, 0.55);
+    box-shadow: 0 0 0 2px var(--cyan), 0 0 12px rgba(34, 211, 238, 0.55);
   }
 
-  .color-picker-wrap {
+  .picker-wrap {
     flex: 0 0 auto;
     width: 32px;
     height: 32px;
     border-radius: 50%;
     background: conic-gradient(#ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899, #ef4444);
-    border: 2px solid rgba(255, 255, 255, 0.5);
+    border: 2px solid rgba(255, 255, 255, 0.65);
     position: relative;
     overflow: hidden;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
 
-  .color-picker-wrap input {
+  .picker-wrap input {
     position: absolute;
     inset: -6px;
     width: 44px;
@@ -331,33 +467,264 @@
     cursor: pointer;
   }
 
+  .celebration-bar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 8px) + 12px);
+    width: calc(100% - 20px);
+    max-width: 700px;
+    transform: translate3d(-50%, 140%, 0);
+    background: var(--glass-strong);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(16, 185, 129, 0.55);
+    border-radius: 20px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 16px 45px rgba(0, 0, 0, 0.65), 0 0 28px rgba(16, 185, 129, 0.25);
+    z-index: 30;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .celebration-bar.show {
+    transform: translate3d(-50%, 0, 0);
+  }
+
+  .celeb-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .celeb-btn-ghost {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.07);
+    color: #e2e8f0;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .celeb-btn-next {
+    flex: 1 1 auto;
+    border: none;
+    background: linear-gradient(135deg, #10b981, #22d3ee);
+    color: #04131c;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 14px;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 0 22px rgba(16, 185, 129, 0.5);
+    transition: transform 0.14s ease;
+  }
+
+  .celeb-btn-next:active {
+    transform: scale(0.96);
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 16, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 40;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+
+  .modal-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 720px;
+    max-height: 82dvh;
+    background: var(--glass-strong);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 26px 26px 0 0;
+    padding: 14px 14px calc(env(safe-area-inset-bottom, 12px) + 14px) 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transform: translate3d(0, 100%, 0);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .modal-backdrop.open .sheet {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sheet-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+  }
+
+  .sheet-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cat-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .cat-tab {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--muted);
+    padding: 8px 6px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .cat-tab.active {
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(168, 85, 247, 0.24));
+    border-color: rgba(34, 211, 238, 0.72);
+    color: #fff;
+  }
+
+  .shape-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    overflow-y: auto;
+    padding-bottom: 4px;
+    touch-action: pan-y;
+  }
+
+  .shape-card {
+    position: relative;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+
+  .shape-card:active {
+    transform: scale(0.96);
+  }
+
+  .shape-card.active {
+    border-color: var(--cyan);
+    background: rgba(34, 211, 238, 0.14);
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.25);
+  }
+
+  .thumb-box {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .thumb-box svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .shape-card-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+
+  .done-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--emerald);
+    color: #04131c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    box-shadow: 0 2px 10px rgba(16, 185, 129, 0.65);
+  }
+
   .toast {
     position: fixed;
-    top: 16px;
+    top: 14px;
     left: 50%;
-    transform: translateX(-50%) translateY(-80px);
-    background: rgba(15, 23, 42, 0.92);
-    border: 1px solid rgba(34, 211, 238, 0.5);
+    transform: translate3d(-50%, -80px, 0);
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(34, 211, 238, 0.55);
     color: #fff;
     padding: 8px 16px;
     border-radius: 999px;
     font-size: 13px;
-    font-weight: 600;
-    z-index: 50;
+    font-weight: 700;
+    z-index: 60;
     pointer-events: none;
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
   }
 
   .toast.show {
-    transform: translateX(-50%) translateY(0);
+    transform: translate3d(-50%, 0, 0);
   }
 
-  @media (max-width: 420px) {
-    .icon-btn .btn-label {
+  @media (max-width: 440px) {
+    .tool-btn .lbl {
       display: none;
     }
-    .icon-btn {
+    .tool-btn {
       width: 38px;
       padding: 0;
     }
@@ -366,69 +733,142 @@
 </head>
 <body>
 <div class="app">
-  <header class="top-bar glass-panel">
-    <div class="cat-tabs" id="catTabs">
-      <button class="cat-btn active" data-cat="animals">🐾 Hayvanlar</button>
-      <button class="cat-btn" data-cat="fruits">🍓 Meyveler</button>
-      <button class="cat-btn" data-cat="shapes">🔷 Geometrik</button>
+  <header class="top-bar glass">
+    <button class="shape-trigger" id="btnOpenShapes" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span class="shape-trigger-meta">
+        <span class="shape-trigger-cat" id="topCatLabel">Şekiller</span>
+        <span class="shape-trigger-name" id="topShapeLabel">Kedi</span>
+      </span>
+    </button>
+
+    <div class="status-pill">
+      <span class="phase-dot" id="phaseDot"></span>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <span class="pct-text" id="pctText">%0</span>
     </div>
-    <div class="drawing-strip" id="drawingStrip"></div>
+
+    <button class="mute-btn" id="btnMute" type="button" title="Ses">
+      <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      <svg id="iconSoundOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+    </button>
   </header>
 
   <main class="stage-wrap" id="stageWrap">
     <div class="canvas-frame" id="canvasFrame">
       <canvas id="paintCanvas"></canvas>
+      <canvas id="strokeCanvas"></canvas>
       <canvas id="lineCanvas"></canvas>
+      <canvas id="fxCanvas"></canvas>
+
+      <div class="hold-badge" id="holdBadge">
+        <span class="hold-pulse"></span>
+        <span>Çizmek için basılı tut</span>
+      </div>
+
+      <div class="pencil-cursor" id="pencilCursor">
+        <div class="pencil-inner" id="pencilInner">
+          <svg id="svgPencil" viewBox="0 0 74 74" width="74" height="74" fill="none">
+            <g transform="translate(0, 74) rotate(-45)">
+              <polygon points="0,0 13,-6 13,6" fill="#fde68a" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round"/>
+              <polygon id="pencilLead" points="0,0 5.6,-2.6 5.6,2.6" fill="#111827"/>
+              <rect id="pencilBody" x="13" y="-6.2" width="44" height="12.4" rx="1.5" fill="#f59e0b" stroke="#1e293b" stroke-width="1.5"/>
+              <rect id="pencilBand" x="13" y="-2.2" width="44" height="4.4" fill="#fbbf24" opacity="0.65"/>
+              <rect x="57" y="-6.2" width="6.5" height="12.4" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.5"/>
+              <path d="M 63.5 -6.2 L 70 -6.2 A 4 4 0 0 1 74 -2.2 L 74 2.2 A 4 4 0 0 1 70 6.2 L 63.5 6.2 Z" fill="#f472b6" stroke="#1e293b" stroke-width="1.5"/>
+            </g>
+          </svg>
+          <svg id="svgEraser" viewBox="0 0 74 74" width="74" height="74" fill="none" style="display:none">
+            <g transform="translate(0, 74) rotate(-45)">
+              <path d="M 0 -5.5 L 14 -6.5 L 14 6.5 L 0 5.5 A 3.5 3.5 0 0 1 0 -5.5 Z" fill="#f472b6" stroke="#1e293b" stroke-width="1.6"/>
+              <rect x="14" y="-6.5" width="38" height="13" rx="2" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.6"/>
+              <rect x="26" y="-6.5" width="14" height="13" fill="#38bdf8" stroke="#1e293b" stroke-width="1.4"/>
+            </g>
+          </svg>
+        </div>
+      </div>
     </div>
   </main>
 
-  <footer class="bottom-bar glass-panel">
-    <div class="tools-row">
-      <div class="tool-group">
-        <button class="icon-btn active" id="toolBrush" data-tool="brush" title="Fırça">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/><path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/></svg>
-          <span class="btn-label">Fırça</span>
-        </button>
-        <button class="icon-btn" id="toolBucket" data-tool="bucket" title="Doldur">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
-          <span class="btn-label">Kova</span>
-        </button>
-        <button class="icon-btn" id="toolEraser" data-tool="eraser" title="Silgi">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
-          <span class="btn-label">Silgi</span>
-        </button>
+  <footer class="bottom-dock">
+    <div class="paint-bar glass phase1-locked" id="paintBar">
+      <div class="tools-row">
+        <div class="tool-group">
+          <button class="tool-btn active" data-tool="brush" type="button" title="Kalem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+            <span class="lbl">Kalem</span>
+          </button>
+          <button class="tool-btn" data-tool="bucket" type="button" title="Doldur">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
+            <span class="lbl">Doldur</span>
+          </button>
+          <button class="tool-btn" data-tool="eraser" type="button" title="Silgi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+            <span class="lbl">Silgi</span>
+          </button>
+        </div>
+
+        <div class="size-group" id="sizeGroup">
+          <button class="size-btn" data-size="16" type="button" title="İnce"><span class="size-dot" style="width:7px;height:7px;"></span></button>
+          <button class="size-btn active" data-size="30" type="button" title="Orta"><span class="size-dot" style="width:12px;height:12px;"></span></button>
+          <button class="size-btn" data-size="50" type="button" title="Kalın"><span class="size-dot" style="width:18px;height:18px;"></span></button>
+        </div>
+
+        <div class="tool-group">
+          <button class="tool-btn icon-only" id="btnUndo" type="button" title="Geri Al" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          </button>
+          <button class="tool-btn icon-only" id="btnClear" type="button" title="Temizle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+          <button class="tool-btn icon-only" id="btnSave" type="button" title="Kaydet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+        </div>
       </div>
 
-      <div class="size-group" id="sizeGroup">
-        <button class="size-btn" data-size="14" title="İnce"><span class="size-dot" style="width:7px;height:7px;"></span></button>
-        <button class="size-btn active" data-size="28" title="Orta"><span class="size-dot" style="width:12px;height:12px;"></span></button>
-        <button class="size-btn" data-size="48" title="Kalın"><span class="size-dot" style="width:18px;height:18px;"></span></button>
-      </div>
-
-      <div class="tool-group">
-        <button class="icon-btn action-only" id="btnUndo" title="Geri Al" disabled>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
-        </button>
-        <button class="icon-btn action-only" id="btnClear" title="Temizle">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-        </button>
-        <button class="icon-btn action-only" id="btnSave" title="Kaydet">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        </button>
-      </div>
+      <div class="palette-row" id="paletteRow"></div>
     </div>
-
-    <div class="palette-row" id="paletteRow"></div>
   </footer>
+</div>
+
+<div class="celebration-bar" id="celebrationBar">
+  <div class="celeb-left">
+    <button class="celeb-btn-ghost" id="btnCelebSave" type="button" title="PNG Kaydet">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </button>
+    <button class="celeb-btn-ghost" id="btnKeepPainting" type="button">Boya Devam Et</button>
+  </div>
+  <button class="celeb-btn-next" id="btnNextShape" type="button">Bir Sonrakine Geç ➔</button>
+</div>
+
+<div class="modal-backdrop" id="shapeModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title">Şekiller</span>
+      <button class="sheet-close" id="btnCloseShapes" type="button">✕</button>
+    </div>
+    <div class="cat-tabs" id="modalCatTabs">
+      <button class="cat-tab active" data-cat="animals" type="button">🐾 Hayvanlar</button>
+      <button class="cat-tab" data-cat="fruits" type="button">🍓 Meyveler</button>
+      <button class="cat-tab" data-cat="shapes" type="button">🔷 Geometrik</button>
+    </div>
+    <div class="shape-grid" id="shapeGrid"></div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
 (() => {
-  const LOGICAL_SIZE = 600;
+  const SIZE = 600;
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
   const MAX_HISTORY = 15;
+  const CHECK_SIZE = 128;
+  const COMPLETE_THRESHOLD = 0.86;
+  const DRAW_SPEED = 780;
 
   const circleD = (cx, cy, r) =>
     `M ${cx - r} ${cy} A ${r} ${r} 0 1 0 ${cx + r} ${cy} A ${r} ${r} 0 1 0 ${cx - r} ${cy} Z`;
@@ -437,7 +877,7 @@
     `M ${cx - rx} ${cy} A ${rx} ${ry} 0 1 0 ${cx + rx} ${cy} A ${rx} ${ry} 0 1 0 ${cx - rx} ${cy} Z`;
 
   const polyD = (pts) =>
-    'M ' + pts.map((p, i) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L ') + ' Z';
+    'M ' + pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L ') + ' Z';
 
   const regPolyPts = (cx, cy, r, sides, rotDeg = -90) => {
     const pts = [];
@@ -478,73 +918,76 @@
     return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rOuter} ${rOuter} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${rInner} ${rInner} 0 ${large} 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z`;
   };
 
-  const buildDrawings = () => {
+  const CAT_LABELS = {
+    animals: 'Hayvanlar',
+    fruits: 'Meyveler',
+    shapes: 'Geometrik'
+  };
+
+  const buildShapes = () => {
     const cat = {
-      id: 'cat',
-      name: 'Kedi',
+      id: 'cat', cat: 'animals', name: 'Kedi',
       regions: [
-        { d: 'M 390 455 C 465 455 510 385 495 315 C 485 275 450 280 455 315 C 462 365 435 415 390 420 Z' },
-        { d: 'M 215 170 L 185 85 L 265 130 Z', holes: [2] },
-        { d: 'M 218 152 L 202 108 L 248 134 Z' },
-        { d: 'M 385 170 L 415 85 L 335 130 Z', holes: [4] },
-        { d: 'M 382 152 L 398 108 L 352 134 Z' },
-        { d: 'M 210 325 C 185 375 185 465 215 495 L 385 495 C 415 465 415 375 390 325 Z', holes: [6] },
-        { d: ellipseD(300, 415, 58, 65) },
-        { d: 'M 235 312 Q 300 335 365 312 L 365 335 Q 300 358 235 335 Z' },
-        { d: circleD(300, 348, 13) },
-        { d: ellipseD(300, 222, 108, 92) },
-        { d: ellipseD(242, 496, 34, 22) },
-        { d: ellipseD(358, 496, 34, 22) }
+        'M 390 455 C 465 455 510 385 495 315 C 485 275 450 280 455 315 C 462 365 435 415 390 420 Z',
+        'M 215 170 L 185 85 L 265 130 Z',
+        'M 218 152 L 202 108 L 248 134 Z',
+        'M 385 170 L 415 85 L 335 130 Z',
+        'M 382 152 L 398 108 L 352 134 Z',
+        'M 210 325 C 185 375 185 465 215 495 L 385 495 C 415 465 415 375 390 325 Z',
+        ellipseD(300, 415, 56, 62),
+        'M 235 312 Q 300 335 365 312 L 365 335 Q 300 358 235 335 Z',
+        circleD(300, 348, 13),
+        ellipseD(300, 222, 108, 92),
+        ellipseD(242, 496, 34, 22),
+        ellipseD(358, 496, 34, 22),
+        circleD(258, 212, 14),
+        circleD(342, 212, 14),
+        'M 288 238 L 312 238 L 300 250 Z',
+        circleD(228, 244, 14),
+        circleD(372, 244, 14)
       ],
       details: [
-        circleD(258, 212, 11),
-        circleD(342, 212, 11),
-        'M 288 238 L 312 238 L 300 250 Z',
         'M 300 250 L 300 264 M 300 264 Q 285 276 274 265 M 300 264 Q 315 276 326 265',
-        'M 225 232 L 155 222 M 222 246 L 152 248 M 225 260 L 160 272',
-        'M 375 232 L 445 222 M 378 246 L 448 248 M 375 260 L 440 272',
-        'M 232 492 L 232 512 M 252 492 L 252 512 M 348 492 L 348 512 M 368 492 L 368 512'
+        'M 218 232 L 155 222 M 216 246 L 152 248 M 218 260 L 160 272',
+        'M 382 232 L 445 222 M 384 246 L 448 248 M 382 260 L 440 272'
       ]
     };
 
     const fish = {
-      id: 'fish',
-      name: 'Balık',
+      id: 'fish', cat: 'animals', name: 'Balık',
       regions: [
-        { d: 'M 425 300 L 535 195 Q 505 300 535 405 Z' },
-        { d: 'M 220 205 Q 305 115 380 205 Z' },
-        { d: 'M 245 398 Q 305 468 355 398 Z' },
-        { d: 'M 95 300 C 135 205 245 185 335 205 L 335 395 C 245 415 135 395 95 300 Z', holes: [6] },
-        { d: 'M 335 205 C 380 218 415 255 435 300 C 415 345 380 382 335 395 Z' },
-        { d: 'M 205 200 Q 235 300 205 400 L 255 403 Q 285 300 255 197 Z' },
-        { d: 'M 250 310 Q 300 285 322 335 Q 275 352 250 310 Z' },
-        { d: circleD(108, 178, 18) },
-        { d: circleD(142, 132, 13) },
-        { d: circleD(95, 118, 9) }
+        'M 425 300 L 535 195 Q 505 300 535 405 Z',
+        'M 220 205 Q 305 115 380 205 Z',
+        'M 245 398 Q 305 468 355 398 Z',
+        'M 95 300 C 135 205 245 185 335 205 L 335 395 C 245 415 135 395 95 300 Z',
+        'M 335 205 C 380 218 415 255 435 300 C 415 345 380 382 335 395 Z',
+        'M 205 200 Q 235 300 205 400 L 255 403 Q 285 300 255 197 Z',
+        'M 250 310 Q 300 285 322 335 Q 275 352 250 310 Z',
+        circleD(158, 272, 16),
+        circleD(108, 178, 18),
+        circleD(142, 132, 13)
       ],
       details: [
-        circleD(158, 272, 14),
         circleD(155, 270, 5),
         'M 105 320 Q 135 338 162 322'
       ]
     };
 
     const butterfly = {
-      id: 'butterfly',
-      name: 'Kelebek',
+      id: 'butterfly', cat: 'animals', name: 'Kelebek',
       regions: [
-        { d: 'M 284 260 C 215 135 80 115 72 225 C 65 295 145 325 278 310 Z', holes: [4, 5] },
-        { d: 'M 316 260 C 385 135 520 115 528 225 C 535 295 455 325 322 310 Z', holes: [6, 7] },
-        { d: 'M 280 312 C 175 325 110 385 145 455 C 180 515 268 470 286 385 Z', holes: [8] },
-        { d: 'M 320 312 C 425 325 490 385 455 455 C 420 515 332 470 314 385 Z', holes: [9] },
-        { d: circleD(155, 215, 34) },
-        { d: circleD(220, 265, 20) },
-        { d: circleD(445, 215, 34) },
-        { d: circleD(380, 265, 20) },
-        { d: circleD(205, 415, 28) },
-        { d: circleD(395, 415, 28) },
-        { d: ellipseD(300, 330, 20, 105) },
-        { d: circleD(300, 202, 26) }
+        'M 284 260 C 215 135 80 115 72 225 C 65 295 145 325 278 310 Z',
+        'M 316 260 C 385 135 520 115 528 225 C 535 295 455 325 322 310 Z',
+        'M 280 312 C 175 325 110 385 145 455 C 180 515 268 470 286 385 Z',
+        'M 320 312 C 425 325 490 385 455 455 C 420 515 332 470 314 385 Z',
+        circleD(155, 215, 34),
+        circleD(220, 265, 20),
+        circleD(445, 215, 34),
+        circleD(380, 265, 20),
+        circleD(205, 415, 28),
+        circleD(395, 415, 28),
+        ellipseD(300, 330, 20, 105),
+        circleD(300, 202, 26)
       ],
       details: [
         'M 288 180 Q 255 118 222 115',
@@ -558,19 +1001,18 @@
     };
 
     const turtle = {
-      id: 'turtle',
-      name: 'Kaplumbağa',
+      id: 'turtle', cat: 'animals', name: 'Kaplumbağa',
       regions: [
-        { d: 'M 435 335 C 465 275 538 275 545 325 C 550 365 505 385 445 370 Z' },
-        { d: 'M 145 365 L 88 380 L 145 398 Z' },
-        { d: 'M 175 390 L 155 475 L 222 475 L 235 395 Z' },
-        { d: 'M 355 395 L 368 475 L 435 475 L 415 390 Z' },
-        { d: 'M 135 375 C 145 352 445 352 455 375 C 455 405 135 405 135 375 Z' },
-        { d: 'M 150 358 C 165 210 425 210 440 358 Z', holes: [6, 7, 8, 9] },
-        { d: polyD([[255, 240], [335, 240], [358, 295], [335, 345], [255, 345], [232, 295]]) },
-        { d: polyD([[175, 345], [222, 345], [238, 295], [202, 260], [168, 295]]) },
-        { d: polyD([[415, 345], [368, 345], [352, 295], [388, 260], [422, 295]]) },
-        { d: polyD([[255, 228], [335, 228], [322, 200], [268, 200]]) }
+        'M 435 335 C 465 275 538 275 545 325 C 550 365 505 385 445 370 Z',
+        'M 145 365 L 88 380 L 145 398 Z',
+        'M 175 390 L 155 475 L 222 475 L 235 395 Z',
+        'M 355 395 L 368 475 L 435 475 L 415 390 Z',
+        'M 135 375 C 145 352 445 352 455 375 C 455 405 135 405 135 375 Z',
+        'M 150 358 C 165 210 425 210 440 358 Z',
+        polyD([[255, 240], [335, 240], [358, 295], [335, 345], [255, 345], [232, 295]]),
+        polyD([[175, 345], [222, 345], [238, 295], [202, 260], [168, 295]]),
+        polyD([[415, 345], [368, 345], [352, 295], [388, 260], [422, 295]]),
+        polyD([[255, 228], [335, 228], [322, 200], [268, 200]])
       ],
       details: [
         circleD(506, 315, 8),
@@ -579,24 +1021,23 @@
     };
 
     const owl = {
-      id: 'owl',
-      name: 'Baykuş',
+      id: 'owl', cat: 'animals', name: 'Baykuş',
       regions: [
-        { d: 'M 218 158 L 195 92 L 265 132 Z' },
-        { d: 'M 382 158 L 405 92 L 335 132 Z' },
-        { d: 'M 215 478 L 245 478 L 258 518 L 202 518 Z' },
-        { d: 'M 355 478 L 385 478 L 398 518 L 342 518 Z' },
-        { d: 'M 178 275 C 130 305 125 405 182 442 Z' },
-        { d: 'M 422 275 C 470 305 475 405 418 442 Z' },
-        { d: ellipseD(300, 315, 132, 175), holes: [7, 8, 9, 10] },
-        { d: ellipseD(300, 378, 82, 92) },
-        { d: circleD(248, 228, 42) },
-        { d: circleD(352, 228, 42) },
-        { d: polyD([[300, 250], [278, 286], [300, 316], [322, 286]]) }
-      ],
-      details: [
+        'M 218 158 L 195 92 L 265 132 Z',
+        'M 382 158 L 405 92 L 335 132 Z',
+        'M 215 478 L 245 478 L 258 518 L 202 518 Z',
+        'M 355 478 L 385 478 L 398 518 L 342 518 Z',
+        'M 178 275 C 130 305 125 405 182 442 Z',
+        'M 422 275 C 470 305 475 405 418 442 Z',
+        ellipseD(300, 315, 132, 175),
+        ellipseD(300, 378, 82, 92),
+        circleD(248, 228, 42),
+        circleD(352, 228, 42),
         circleD(248, 228, 16),
         circleD(352, 228, 16),
+        polyD([[300, 250], [278, 286], [300, 316], [322, 286]])
+      ],
+      details: [
         'M 258 345 Q 272 362 286 345 M 314 345 Q 328 362 342 345',
         'M 245 385 Q 262 402 279 385 M 283 385 Q 300 402 317 385 M 321 385 Q 338 402 355 385',
         'M 268 425 Q 284 442 300 425 M 300 425 Q 316 442 332 425'
@@ -604,14 +1045,13 @@
     };
 
     const apple = {
-      id: 'apple',
-      name: 'Elma',
+      id: 'apple', cat: 'fruits', name: 'Elma',
       regions: [
-        { d: 'M 288 188 L 294 98 L 318 98 L 312 188 Z' },
-        { d: 'M 314 142 C 355 92 430 98 442 145 C 402 185 342 178 314 142 Z' },
-        { d: 'M 288 150 C 252 108 188 118 180 158 C 215 190 264 182 288 150 Z' },
-        { d: 'M 300 192 C 215 152 115 215 128 338 C 140 455 225 518 300 486 C 375 518 460 455 472 338 C 485 215 385 152 300 192 Z', holes: [4] },
-        { d: 'M 195 245 C 172 275 168 322 185 352 C 204 348 214 302 222 260 C 216 244 205 240 195 245 Z' }
+        'M 288 188 L 294 98 L 318 98 L 312 188 Z',
+        'M 314 142 C 355 92 430 98 442 145 C 402 185 342 178 314 142 Z',
+        'M 288 150 C 252 108 188 118 180 158 C 215 190 264 182 288 150 Z',
+        'M 300 192 C 215 152 115 215 128 338 C 140 455 225 518 300 486 C 375 518 460 455 472 338 C 485 215 385 152 300 192 Z',
+        'M 195 245 C 172 275 168 322 185 352 C 204 348 214 302 222 260 C 216 244 205 240 195 245 Z'
       ],
       details: [
         'M 326 144 Q 382 135 428 144',
@@ -620,62 +1060,59 @@
     };
 
     const watermelon = {
-      id: 'watermelon',
-      name: 'Karpuz',
+      id: 'watermelon', cat: 'fruits', name: 'Karpuz',
       regions: [
-        { d: 'M 70 250 A 230 230 0 0 0 530 250 L 498 250 A 198 198 0 0 1 102 250 Z' },
-        { d: 'M 102 250 A 198 198 0 0 0 498 250 L 474 250 A 174 174 0 0 1 126 250 Z' },
-        { d: 'M 126 250 A 174 174 0 0 0 474 250 Z', holes: [3, 4, 5, 6, 7, 8] },
-        { d: ellipseD(205, 315, 11, 20) },
-        { d: ellipseD(268, 358, 11, 20) },
-        { d: ellipseD(332, 358, 11, 20) },
-        { d: ellipseD(395, 315, 11, 20) },
-        { d: ellipseD(300, 295, 11, 20) },
-        { d: ellipseD(248, 288, 10, 18) }
+        'M 70 250 A 230 230 0 0 0 530 250 L 498 250 A 198 198 0 0 1 102 250 Z',
+        'M 102 250 A 198 198 0 0 0 498 250 L 474 250 A 174 174 0 0 1 126 250 Z',
+        'M 126 250 A 174 174 0 0 0 474 250 Z',
+        ellipseD(205, 315, 11, 20),
+        ellipseD(268, 358, 11, 20),
+        ellipseD(332, 358, 11, 20),
+        ellipseD(395, 315, 11, 20),
+        ellipseD(300, 295, 11, 20),
+        ellipseD(248, 288, 10, 18)
       ],
       details: []
     };
 
     const strawberry = {
-      id: 'strawberry',
-      name: 'Çilek',
+      id: 'strawberry', cat: 'fruits', name: 'Çilek',
       regions: [
-        { d: 'M 288 145 L 292 80 L 312 80 L 316 145 Z' },
-        { d: 'M 162 232 C 138 335 232 515 300 515 C 368 515 462 335 438 232 C 415 178 185 178 162 232 Z', holes: [5, 6, 7, 8, 9, 10, 11] },
-        { d: 'M 300 148 C 250 132 185 152 152 212 C 202 212 255 205 300 182 Z' },
-        { d: 'M 300 148 C 350 132 415 152 448 212 C 398 212 345 205 300 182 Z' },
-        { d: 'M 248 185 L 300 245 L 352 185 L 300 152 Z' },
-        { d: ellipseD(222, 282, 10, 16) },
-        { d: ellipseD(300, 295, 10, 16) },
-        { d: ellipseD(378, 282, 10, 16) },
-        { d: ellipseD(252, 362, 10, 16) },
-        { d: ellipseD(348, 362, 10, 16) },
-        { d: ellipseD(300, 425, 10, 16) },
-        { d: ellipseD(300, 355, 9, 15) }
+        'M 288 145 L 292 80 L 312 80 L 316 145 Z',
+        'M 162 232 C 138 335 232 515 300 515 C 368 515 462 335 438 232 C 415 178 185 178 162 232 Z',
+        'M 300 148 C 250 132 185 152 152 212 C 202 212 255 205 300 182 Z',
+        'M 300 148 C 350 132 415 152 448 212 C 398 212 345 205 300 182 Z',
+        'M 248 185 L 300 245 L 352 185 L 300 152 Z',
+        ellipseD(222, 282, 10, 16),
+        ellipseD(300, 295, 10, 16),
+        ellipseD(378, 282, 10, 16),
+        ellipseD(252, 362, 10, 16),
+        ellipseD(348, 362, 10, 16),
+        ellipseD(300, 425, 10, 16),
+        ellipseD(300, 355, 9, 15)
       ],
       details: []
     };
 
     const grapes = {
-      id: 'grapes',
-      name: 'Üzüm',
+      id: 'grapes', cat: 'fruits', name: 'Üzüm',
       regions: [
-        { d: 'M 290 165 L 296 82 L 314 82 L 310 165 Z' },
-        { d: 'M 308 128 C 355 82 435 95 445 148 C 402 185 338 174 308 128 Z' },
-        { d: 'M 292 132 C 248 88 175 102 165 152 C 208 186 264 174 292 132 Z' },
-        { d: circleD(225, 222, 42) },
-        { d: circleD(300, 215, 42) },
-        { d: circleD(375, 222, 42) },
-        { d: circleD(192, 292, 42) },
-        { d: circleD(265, 288, 42) },
-        { d: circleD(335, 288, 42) },
-        { d: circleD(408, 292, 42) },
-        { d: circleD(232, 362, 42) },
-        { d: circleD(300, 358, 42) },
-        { d: circleD(368, 362, 42) },
-        { d: circleD(266, 430, 42) },
-        { d: circleD(334, 430, 42) },
-        { d: circleD(300, 495, 42) }
+        'M 290 165 L 296 82 L 314 82 L 310 165 Z',
+        'M 308 128 C 355 82 435 95 445 148 C 402 185 338 174 308 128 Z',
+        'M 292 132 C 248 88 175 102 165 152 C 208 186 264 174 292 132 Z',
+        circleD(225, 222, 42),
+        circleD(300, 215, 42),
+        circleD(375, 222, 42),
+        circleD(192, 292, 42),
+        circleD(265, 288, 42),
+        circleD(335, 288, 42),
+        circleD(408, 292, 42),
+        circleD(232, 362, 42),
+        circleD(300, 358, 42),
+        circleD(368, 362, 42),
+        circleD(266, 430, 42),
+        circleD(334, 430, 42),
+        circleD(300, 495, 42)
       ],
       details: [
         'M 322 132 Q 382 128 430 144',
@@ -683,20 +1120,15 @@
       ]
     };
 
-    const pineappleRegions = [
-      { d: 'M 300 212 L 265 78 L 335 78 Z' },
-      { d: 'M 275 215 L 185 112 L 262 155 Z' },
-      { d: 'M 325 215 L 415 112 L 338 155 Z' },
-      { d: 'M 248 225 L 152 175 L 235 192 Z' },
-      { d: 'M 352 225 L 448 175 L 365 192 Z' }
+    const pRegs = [
+      'M 300 212 L 265 78 L 335 78 Z',
+      'M 275 215 L 185 112 L 262 155 Z',
+      'M 325 215 L 415 112 L 338 155 Z',
+      'M 248 225 L 152 175 L 235 192 Z',
+      'M 352 225 L 448 175 L 365 192 Z'
     ];
     const pRows = [225, 295, 365, 435, 505];
-    const pCols = [
-      [215, 300, 385],
-      [180, 260, 340, 420],
-      [180, 260, 340, 420],
-      [215, 300, 385]
-    ];
+    const pCols = [[215, 300, 385], [180, 260, 340, 420], [180, 260, 340, 420], [215, 300, 385]];
     for (let r = 0; r < 4; r++) {
       const yTop = pRows[r];
       const yBot = pRows[r + 1];
@@ -706,17 +1138,10 @@
         const xL = xs[c];
         const xR = xs[c + 1];
         const xM = (xL + xR) / 2;
-        pineappleRegions.push({
-          d: polyD([[xM, yTop], [xR, yMid], [xM, yBot], [xL, yMid]])
-        });
+        pRegs.push(polyD([[xM, yTop], [xR, yMid], [xM, yBot], [xL, yMid]]));
       }
     }
-    const pineapple = {
-      id: 'pineapple',
-      name: 'Ananas',
-      regions: pineappleRegions,
-      details: []
-    };
+    const pineapple = { id: 'pineapple', cat: 'fruits', name: 'Ananas', regions: pRegs, details: [] };
 
     const triPts = [[300, 80], [515, 485], [85, 485]];
     const mAB = [407.5, 282.5];
@@ -724,127 +1149,198 @@
     const mCA = [192.5, 282.5];
     const cT = [300, 350];
     const triangle = {
-      id: 'triangle',
-      name: 'Üçgen',
+      id: 'triangle', cat: 'shapes', name: 'Üçgen',
       regions: [
-        { d: polyD([triPts[0], mAB, mCA]) },
-        { d: polyD([mCA, mBC, triPts[2]]) },
-        { d: polyD([mAB, triPts[1], mBC]) },
-        { d: polyD([mCA, mAB, cT]) },
-        { d: polyD([mAB, mBC, cT]) },
-        { d: polyD([mBC, mCA, cT]) }
+        polyD([triPts[0], mAB, mCA]),
+        polyD([mCA, mBC, triPts[2]]),
+        polyD([mAB, triPts[1], mBC]),
+        polyD([mCA, mAB, cT]),
+        polyD([mAB, mBC, cT]),
+        polyD([mBC, mCA, cT])
       ],
       details: []
     };
 
-    const circleRegions = [{ d: circleD(300, 300, 72) }];
-    for (let i = 0; i < 6; i++) {
-      circleRegions.push({ d: sectorD(300, 300, 72, 152, i * 60, (i + 1) * 60) });
-    }
-    for (let i = 0; i < 8; i++) {
-      circleRegions.push({ d: sectorD(300, 300, 152, 235, i * 45, (i + 1) * 45) });
-    }
-    const circleShape = {
-      id: 'circle',
-      name: 'Daire',
-      regions: circleRegions,
-      details: []
-    };
+    const cRegs = [circleD(300, 300, 72)];
+    for (let i = 0; i < 6; i++) cRegs.push(sectorD(300, 300, 72, 152, i * 60, (i + 1) * 60));
+    for (let i = 0; i < 8; i++) cRegs.push(sectorD(300, 300, 152, 235, i * 45, (i + 1) * 45));
+    const circleShape = { id: 'circle', cat: 'shapes', name: 'Daire', regions: cRegs, details: [] };
 
     const pOut = regPolyPts(300, 312, 232, 5, -90);
     const pIn = regPolyPts(300, 312, 112, 5, -90);
-    const pentagonRegions = [{ d: polyD(pIn) }];
+    const penRegs = [polyD(pIn)];
     for (let i = 0; i < 5; i++) {
       const n = (i + 1) % 5;
-      pentagonRegions.push({ d: polyD([pOut[i], pOut[n], pIn[n], pIn[i]]) });
+      penRegs.push(polyD([pOut[i], pOut[n], pIn[n], pIn[i]]));
     }
-    const pentagon = {
-      id: 'pentagon',
-      name: 'Beşgen',
-      regions: pentagonRegions,
-      details: []
-    };
+    const pentagon = { id: 'pentagon', cat: 'shapes', name: 'Beşgen', regions: penRegs, details: [] };
 
     const hOut = regPolyPts(300, 300, 230, 6, -90);
     const hIn = regPolyPts(300, 300, 115, 6, -90);
-    const hexRegions = [];
+    const hexRegs = [];
     for (let i = 0; i < 6; i++) {
       const n = (i + 1) % 6;
-      hexRegions.push({ d: polyD([[300, 300], hIn[i], hIn[n]]) });
-      hexRegions.push({ d: polyD([hIn[i], hOut[i], hOut[n], hIn[n]]) });
+      hexRegs.push(polyD([[300, 300], hIn[i], hIn[n]]));
+      hexRegs.push(polyD([hIn[i], hOut[i], hOut[n], hIn[n]]));
     }
-    const hexagon = {
-      id: 'hexagon',
-      name: 'Altıgen',
-      regions: hexRegions,
-      details: []
-    };
+    const hexagon = { id: 'hexagon', cat: 'shapes', name: 'Altıgen', regions: hexRegs, details: [] };
 
     const polygons = {
-      id: 'polygons',
-      name: 'Çokgenler',
+      id: 'polygons', cat: 'shapes', name: 'Çokgenler',
       regions: [
-        { d: polyD(starPts(168, 162, 92, 42, 5, -90)) },
-        { d: polyD([[338, 86], [516, 86], [516, 236], [338, 236]]) },
-        { d: polyD([[84, 308], [262, 308], [262, 400], [84, 400]]) },
-        { d: polyD([[122, 434], [224, 434], [262, 520], [84, 520]]) },
-        { d: polyD([[342, 295], [408, 365], [342, 435], [276, 365]]) },
-        { d: polyD(regPolyPts(465, 415, 76, 8, 22.5)) }
+        polyD(starPts(168, 162, 92, 42, 5, -90)),
+        polyD([[338, 86], [516, 86], [516, 236], [338, 236]]),
+        polyD([[84, 308], [262, 308], [262, 400], [84, 400]]),
+        polyD([[122, 434], [224, 434], [262, 520], [84, 520]]),
+        polyD([[342, 295], [408, 365], [342, 435], [276, 365]]),
+        polyD(regPolyPts(465, 415, 76, 8, 22.5))
       ],
       details: []
     };
 
-    return {
-      animals: [cat, fish, butterfly, turtle, owl],
-      fruits: [apple, watermelon, strawberry, grapes, pineapple],
-      shapes: [triangle, circleShape, pentagon, hexagon, polygons]
-    };
+    return [
+      cat, fish, butterfly, turtle, owl,
+      apple, watermelon, strawberry, grapes, pineapple,
+      triangle, circleShape, pentagon, hexagon, polygons
+    ];
   };
 
-  const CATEGORIES = buildDrawings();
+  const ALL_SHAPES = buildShapes();
 
   const PALETTE = [
     '#ef4444', '#f97316', '#f59e0b', '#eab308', '#84cc16', '#22c55e',
     '#10b981', '#06b6d4', '#3b82f6', '#6366f1', '#8b5cf6', '#d946ef',
-    '#ec4899', '#fb7185', '#fca5a5', '#fde047', '#93c5fd', '#a7f3d0',
-    '#78350f', '#9ca3af', '#1e293b', '#ffffff'
+    '#ec4899', '#fb7185', '#fde047', '#93c5fd', '#78350f', '#1e293b'
   ];
 
   const paintCanvas = document.getElementById('paintCanvas');
+  const strokeCanvas = document.getElementById('strokeCanvas');
   const lineCanvas = document.getElementById('lineCanvas');
+  const fxCanvas = document.getElementById('fxCanvas');
   const canvasFrame = document.getElementById('canvasFrame');
   const stageWrap = document.getElementById('stageWrap');
-  const drawingStrip = document.getElementById('drawingStrip');
+  const holdBadge = document.getElementById('holdBadge');
+  const pencilCursor = document.getElementById('pencilCursor');
+  const svgPencil = document.getElementById('svgPencil');
+  const svgEraser = document.getElementById('svgEraser');
+  const pencilLead = document.getElementById('pencilLead');
+  const pencilBody = document.getElementById('pencilBody');
+  const pencilBand = document.getElementById('pencilBand');
+  const paintBar = document.getElementById('paintBar');
   const paletteRow = document.getElementById('paletteRow');
   const sizeGroup = document.getElementById('sizeGroup');
   const btnUndo = document.getElementById('btnUndo');
   const btnClear = document.getElementById('btnClear');
   const btnSave = document.getElementById('btnSave');
+  const btnMute = document.getElementById('btnMute');
+  const iconSoundOn = document.getElementById('iconSoundOn');
+  const iconSoundOff = document.getElementById('iconSoundOff');
+  const topCatLabel = document.getElementById('topCatLabel');
+  const topShapeLabel = document.getElementById('topShapeLabel');
+  const phaseDot = document.getElementById('phaseDot');
+  const progressFill = document.getElementById('progressFill');
+  const pctText = document.getElementById('pctText');
+  const celebrationBar = document.getElementById('celebrationBar');
+  const btnNextShape = document.getElementById('btnNextShape');
+  const btnKeepPainting = document.getElementById('btnKeepPainting');
+  const btnCelebSave = document.getElementById('btnCelebSave');
+  const shapeModal = document.getElementById('shapeModal');
+  const btnOpenShapes = document.getElementById('btnOpenShapes');
+  const btnCloseShapes = document.getElementById('btnCloseShapes');
+  const modalCatTabs = document.getElementById('modalCatTabs');
+  const shapeGrid = document.getElementById('shapeGrid');
   const toastEl = document.getElementById('toast');
 
   const paintCtx = paintCanvas.getContext('2d', { willReadFrequently: true });
+  const strokeCtx = strokeCanvas.getContext('2d');
   const lineCtx = lineCanvas.getContext('2d');
+  const fxCtx = fxCanvas.getContext('2d');
 
-  paintCanvas.width = LOGICAL_SIZE * DPR;
-  paintCanvas.height = LOGICAL_SIZE * DPR;
-  lineCanvas.width = LOGICAL_SIZE * DPR;
-  lineCanvas.height = LOGICAL_SIZE * DPR;
-
+  [paintCanvas, strokeCanvas, lineCanvas, fxCanvas].forEach((c) => {
+    c.width = SIZE * DPR;
+    c.height = SIZE * DPR;
+  });
   paintCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  strokeCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
   lineCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  fxCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-  let currentCat = 'animals';
-  let currentDrawing = null;
-  let compiledRegions = [];
-  let compiledDetails = [];
+  const maskCanvas = document.createElement('canvas');
+  maskCanvas.width = CHECK_SIZE;
+  maskCanvas.height = CHECK_SIZE;
+  const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+
+  const checkCanvas = document.createElement('canvas');
+  checkCanvas.width = CHECK_SIZE;
+  checkCanvas.height = CHECK_SIZE;
+  const checkCtx = checkCanvas.getContext('2d', { willReadFrequently: true });
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const measSvg = document.createElementNS(svgNS, 'svg');
+  measSvg.setAttribute('viewBox', '0 0 600 600');
+  measSvg.style.position = 'fixed';
+  measSvg.style.width = '0';
+  measSvg.style.height = '0';
+  measSvg.style.opacity = '0';
+  measSvg.style.pointerEvents = 'none';
+  document.body.appendChild(measSvg);
+
+  let audioCtx = null;
+  let muted = false;
+
+  const playChime = (type) => {
+    if (muted) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const notes = type === 'win' ? [523.25, 659.25, 783.99, 1046.5] : [587.33, 880];
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.001, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.3);
+      });
+    } catch (e) {}
+  };
+
+  let currentIndex = 0;
+  let phase = 1;
   let activeTool = 'brush';
   let activeColor = PALETTE[0];
-  let brushSize = 28;
+  let brushSize = 30;
   let history = [];
-  let isDrawing = false;
-  let activeRegion = null;
+  let completedIds = new Set();
+  let modalCat = 'animals';
+
+  let compiledRegions = [];
+  let tracePaths = [];
+  let totalTraceLen = 1;
+  let drawnLen = 0;
+  let isHoldingDraw = false;
+  let lastFrameTime = 0;
+
+  let maskIndices = [];
+  let hasCelebrated = false;
+
+  let isPainting = false;
+  let activeRegionIdx = -1;
   let lastPt = null;
   let activePointerId = null;
+
+  let particles = [];
+  let fxRunning = false;
   let toastTimer = null;
 
   const showToast = (msg) => {
@@ -863,37 +1359,211 @@
     }
   };
 
-  const compileDrawing = (drawing) => {
-    compiledRegions = drawing.regions.map((r) => {
-      const path = new Path2D(r.d);
-      let clipD = r.d;
-      if (r.holes && r.holes.length) {
-        for (const hIdx of r.holes) {
-          if (drawing.regions[hIdx]) {
-            clipD += ' ' + drawing.regions[hIdx].d;
-          }
-        }
-      }
-      return {
-        path,
-        clipPath: new Path2D(clipD)
-      };
-    });
-    compiledDetails = (drawing.details || []).map((d) => new Path2D(d));
+  const positionPencil = (lx, ly) => {
+    const rect = canvasFrame.getBoundingClientRect();
+    if (!rect.width) return;
+    const sx = (lx / SIZE) * rect.width;
+    const sy = (ly / SIZE) * rect.height;
+    pencilCursor.style.transform = `translate3d(${sx.toFixed(1)}px, ${(sy - 74).toFixed(1)}px, 0)`;
   };
 
-  const renderLines = () => {
-    lineCtx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+  const updatePencilAppearance = () => {
+    if (phase === 1) {
+      svgPencil.style.display = 'block';
+      svgEraser.style.display = 'none';
+      pencilLead.setAttribute('fill', '#111827');
+      pencilBody.setAttribute('fill', '#f59e0b');
+      pencilBand.setAttribute('fill', '#fde047');
+      return;
+    }
+    if (activeTool === 'eraser') {
+      svgPencil.style.display = 'none';
+      svgEraser.style.display = 'block';
+    } else {
+      svgPencil.style.display = 'block';
+      svgEraser.style.display = 'none';
+      pencilLead.setAttribute('fill', activeColor);
+      pencilBody.setAttribute('fill', activeColor);
+      pencilBand.setAttribute('fill', '#ffffff');
+    }
+  };
+
+  const updateProgressUI = (ratio) => {
+    const pct = Math.min(100, Math.max(0, Math.round(ratio * 100)));
+    progressFill.style.width = pct + '%';
+    pctText.textContent = '%' + pct;
+  };
+
+  const spawnFX = (type, ox, oy) => {
+    const count = type === 'win' ? 56 : 22;
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = type === 'win' ? 3 + Math.random() * 8 : 2 + Math.random() * 4.5;
+      particles.push({
+        x: ox,
+        y: oy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - (type === 'win' ? 4 : 1.5),
+        size: type === 'win' ? 5 + Math.random() * 5 : 3 + Math.random() * 3.5,
+        color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+        life: 1,
+        decay: type === 'win' ? 0.015 + Math.random() * 0.012 : 0.035 + Math.random() * 0.02,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.25
+      });
+    }
+    if (!fxRunning) {
+      fxRunning = true;
+      requestAnimationFrame(tickFX);
+    }
+  };
+
+  const tickFX = () => {
+    fxCtx.clearRect(0, 0, SIZE, SIZE);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.18;
+      p.rot += p.vrot;
+      p.life -= p.decay;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      fxCtx.save();
+      fxCtx.globalAlpha = p.life;
+      fxCtx.translate(p.x, p.y);
+      fxCtx.rotate(p.rot);
+      fxCtx.fillStyle = p.color;
+      fxCtx.fillRect(-p.size * 0.5, -p.size * 0.35, p.size, p.size * 0.7);
+      fxCtx.restore();
+    }
+    if (particles.length > 0) {
+      requestAnimationFrame(tickFX);
+    } else {
+      fxRunning = false;
+    }
+  };
+
+  const boxOverlaps = (a, b) =>
+    a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+  const compileShape = (shape) => {
+    measSvg.innerHTML = '';
+    compiledRegions = [];
+    tracePaths = [];
+    totalTraceLen = 0;
+
+    const addTrace = (d, lineWidth) => {
+      const el = document.createElementNS(svgNS, 'path');
+      el.setAttribute('d', d);
+      measSvg.appendChild(el);
+      const len = el.getTotalLength();
+      const bbox = el.getBBox();
+      const sampleCount = Math.max(12, Math.min(180, Math.ceil(len / 6)));
+      const pts = new Float32Array((sampleCount + 1) * 2);
+      for (let i = 0; i <= sampleCount; i++) {
+        const pt = el.getPointAtLength((i / sampleCount) * len);
+        pts[i * 2] = pt.x;
+        pts[i * 2 + 1] = pt.y;
+      }
+      const p2d = new Path2D(d);
+      tracePaths.push({
+        path2d: p2d,
+        len,
+        startOffset: totalTraceLen,
+        pts,
+        sampleCount,
+        lineWidth
+      });
+      totalTraceLen += len;
+      return { path2d: p2d, bbox: { x: bbox.x, y: bbox.y, w: bbox.width, h: bbox.height } };
+    };
+
+    shape.regions.forEach((d) => {
+      const info = addTrace(d, 4.4);
+      compiledRegions.push(info);
+    });
+
+    (shape.details || []).forEach((d) => {
+      addTrace(d, 3.2);
+    });
+
+    if (totalTraceLen < 1) totalTraceLen = 1;
+
+    maskCtx.clearRect(0, 0, CHECK_SIZE, CHECK_SIZE);
+    maskCtx.save();
+    maskCtx.scale(CHECK_SIZE / SIZE, CHECK_SIZE / SIZE);
+    maskCtx.fillStyle = '#000000';
+    for (let i = 0; i < compiledRegions.length; i++) {
+      maskCtx.fill(compiledRegions[i].path2d);
+    }
+    maskCtx.restore();
+
+    const mData = maskCtx.getImageData(0, 0, CHECK_SIZE, CHECK_SIZE).data;
+    maskIndices = [];
+    for (let i = 3; i < mData.length; i += 4) {
+      if (mData[i] > 128) maskIndices.push(i - 3);
+    }
+  };
+
+  const getPointAtTraceOffset = (offset) => {
+    const clamped = Math.max(0, Math.min(totalTraceLen, offset));
+    for (let i = 0; i < tracePaths.length; i++) {
+      const tp = tracePaths[i];
+      if (clamped <= tp.startOffset + tp.len || i === tracePaths.length - 1) {
+        const local = Math.max(0, Math.min(tp.len, clamped - tp.startOffset));
+        const t = tp.len > 0 ? local / tp.len : 0;
+        const idx = Math.min(tp.sampleCount, Math.round(t * tp.sampleCount));
+        return { x: tp.pts[idx * 2], y: tp.pts[idx * 2 + 1] };
+      }
+    }
+    return { x: 300, y: 300 };
+  };
+
+  const renderPhase1Lines = () => {
+    lineCtx.clearRect(0, 0, SIZE, SIZE);
     lineCtx.lineJoin = 'round';
     lineCtx.lineCap = 'round';
-    lineCtx.strokeStyle = '#0f172a';
-    lineCtx.lineWidth = 4.2;
-    for (let i = 0; i < compiledRegions.length; i++) {
-      lineCtx.stroke(compiledRegions[i].path);
+
+    lineCtx.save();
+    lineCtx.setLineDash([9, 9]);
+    lineCtx.strokeStyle = '#cbd5e1';
+    for (let i = 0; i < tracePaths.length; i++) {
+      lineCtx.lineWidth = tracePaths[i].lineWidth;
+      lineCtx.stroke(tracePaths[i].path2d);
     }
-    lineCtx.lineWidth = 3.2;
-    for (let i = 0; i < compiledDetails.length; i++) {
-      lineCtx.stroke(compiledDetails[i]);
+    lineCtx.restore();
+
+    if (drawnLen > 0) {
+      lineCtx.save();
+      lineCtx.strokeStyle = '#111827';
+      for (let i = 0; i < tracePaths.length; i++) {
+        const tp = tracePaths[i];
+        const seg = drawnLen - tp.startOffset;
+        if (seg <= 0) break;
+        lineCtx.lineWidth = tp.lineWidth;
+        if (seg >= tp.len) {
+          lineCtx.setLineDash([]);
+        } else {
+          lineCtx.setLineDash([seg, 999999]);
+        }
+        lineCtx.stroke(tp.path2d);
+      }
+      lineCtx.restore();
+    }
+  };
+
+  const renderPhase2Lines = () => {
+    lineCtx.clearRect(0, 0, SIZE, SIZE);
+    lineCtx.lineJoin = 'round';
+    lineCtx.lineCap = 'round';
+    lineCtx.setLineDash([]);
+    lineCtx.strokeStyle = '#111827';
+    for (let i = 0; i < tracePaths.length; i++) {
+      lineCtx.lineWidth = tracePaths[i].lineWidth;
+      lineCtx.stroke(tracePaths[i].path2d);
     }
   };
 
@@ -903,6 +1573,7 @@
     paintCtx.fillStyle = '#ffffff';
     paintCtx.fillRect(0, 0, paintCanvas.width, paintCanvas.height);
     paintCtx.restore();
+    strokeCtx.clearRect(0, 0, SIZE, SIZE);
   };
 
   const updateUndoBtn = () => {
@@ -913,131 +1584,268 @@
     try {
       const snap = paintCtx.getImageData(0, 0, paintCanvas.width, paintCanvas.height);
       history.push(snap);
-      if (history.length > MAX_HISTORY) {
-        history.shift();
-      }
+      if (history.length > MAX_HISTORY) history.shift();
       updateUndoBtn();
     } catch (e) {}
   };
 
-  const undo = () => {
-    if (!history.length) return;
-    const snap = history.pop();
-    paintCtx.putImageData(snap, 0, 0);
-    updateUndoBtn();
+  const evaluateCompletion = () => {
+    if (!maskIndices.length) return;
+    checkCtx.clearRect(0, 0, CHECK_SIZE, CHECK_SIZE);
+    checkCtx.drawImage(paintCanvas, 0, 0, CHECK_SIZE, CHECK_SIZE);
+    const data = checkCtx.getImageData(0, 0, CHECK_SIZE, CHECK_SIZE).data;
+    let painted = 0;
+    for (let i = 0; i < maskIndices.length; i++) {
+      const idx = maskIndices[i];
+      if (data[idx] < 248 || data[idx + 1] < 248 || data[idx + 2] < 248) {
+        painted++;
+      }
+    }
+    const rawRatio = painted / maskIndices.length;
+    const normRatio = Math.min(1, rawRatio / COMPLETE_THRESHOLD);
+    updateProgressUI(normRatio);
+
+    if (rawRatio >= COMPLETE_THRESHOLD && !hasCelebrated) {
+      hasCelebrated = true;
+      completedIds.add(ALL_SHAPES[currentIndex].id);
+      playChime('win');
+      spawnFX('win', 300, 260);
+      celebrationBar.classList.add('show');
+    }
   };
 
-  const loadDrawing = (drawing) => {
-    currentDrawing = drawing;
+  const enterPhase2 = () => {
+    phase = 2;
+    isHoldingDraw = false;
+    drawnLen = totalTraceLen;
+    renderPhase2Lines();
+    holdBadge.classList.add('hidden');
+    paintBar.classList.remove('phase1-locked');
+    phaseDot.classList.add('paint');
+    progressFill.classList.add('paint');
+    updateProgressUI(0);
+    updatePencilAppearance();
+    pencilCursor.classList.remove('drawing', 'lifted', 'visible');
+    playChime('draw');
+    spawnFX('sparkle', 300, 300);
+  };
+
+  const loadShape = (index) => {
+    currentIndex = (index + ALL_SHAPES.length) % ALL_SHAPES.length;
+    const shape = ALL_SHAPES[currentIndex];
+    modalCat = shape.cat;
+    phase = 1;
+    drawnLen = 0;
+    isHoldingDraw = false;
+    isPainting = false;
+    activeRegionIdx = -1;
+    activePointerId = null;
     history = [];
+    hasCelebrated = false;
+
+    topCatLabel.textContent = CAT_LABELS[shape.cat];
+    topShapeLabel.textContent = shape.name;
+    phaseDot.classList.remove('paint');
+    progressFill.classList.remove('paint');
+    paintBar.classList.add('phase1-locked');
+    celebrationBar.classList.remove('show');
+    holdBadge.classList.remove('hidden');
     updateUndoBtn();
-    compileDrawing(drawing);
+    updateProgressUI(0);
+
+    compileShape(shape);
     clearPaintSurface();
-    renderLines();
-    renderDrawingStrip();
+    renderPhase1Lines();
+    updatePencilAppearance();
+
+    const startPt = getPointAtTraceOffset(0);
+    positionPencil(startPt.x, startPt.y);
+    pencilCursor.classList.add('visible', 'lifted');
+    pencilCursor.classList.remove('drawing');
+  };
+
+  const traceLoop = (ts) => {
+    if (!isHoldingDraw || phase !== 1) return;
+    const dt = lastFrameTime ? Math.min(0.05, (ts - lastFrameTime) / 1000) : 0.016;
+    lastFrameTime = ts;
+    drawnLen = Math.min(totalTraceLen, drawnLen + DRAW_SPEED * dt);
+    renderPhase1Lines();
+    const pt = getPointAtTraceOffset(drawnLen);
+    positionPencil(pt.x, pt.y);
+    updateProgressUI(drawnLen / totalTraceLen);
+
+    if (drawnLen >= totalTraceLen) {
+      enterPhase2();
+      return;
+    }
+    requestAnimationFrame(traceLoop);
   };
 
   const getLogicalPoint = (e) => {
-    const rect = paintCanvas.getBoundingClientRect();
+    const rect = canvasFrame.getBoundingClientRect();
     return {
-      x: ((e.clientX - rect.left) / rect.width) * LOGICAL_SIZE,
-      y: ((e.clientY - rect.top) / rect.height) * LOGICAL_SIZE
+      x: ((e.clientX - rect.left) / rect.width) * SIZE,
+      y: ((e.clientY - rect.top) / rect.height) * SIZE
     };
   };
 
-  const hitTestRegion = (x, y) => {
+  const hitTestTopRegion = (x, y) => {
     const px = x * DPR;
     const py = y * DPR;
     for (let i = compiledRegions.length - 1; i >= 0; i--) {
-      if (paintCtx.isPointInPath(compiledRegions[i].path, px, py)) {
-        return compiledRegions[i];
+      if (paintCtx.isPointInPath(compiledRegions[i].path2d, px, py)) {
+        return i;
       }
     }
-    return null;
+    return -1;
   };
 
-  const drawSegment = (region, p1, p2) => {
+  const punchHigherRegions = (ctx, regionIdx) => {
+    const baseBox = compiledRegions[regionIdx].bbox;
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    for (let j = regionIdx + 1; j < compiledRegions.length; j++) {
+      if (boxOverlaps(baseBox, compiledRegions[j].bbox)) {
+        ctx.fill(compiledRegions[j].path2d);
+      }
+    }
+    ctx.restore();
+  };
+
+  const drawStrokeSegment = (regionIdx, p1, p2) => {
+    strokeCtx.save();
+    strokeCtx.clip(compiledRegions[regionIdx].path2d);
+    strokeCtx.beginPath();
+    strokeCtx.moveTo(p1.x, p1.y);
+    strokeCtx.lineTo(p2.x, p2.y);
+    strokeCtx.strokeStyle = activeTool === 'eraser' ? '#ffffff' : activeColor;
+    strokeCtx.lineWidth = brushSize;
+    strokeCtx.lineCap = 'round';
+    strokeCtx.lineJoin = 'round';
+    strokeCtx.stroke();
+    strokeCtx.restore();
+    punchHigherRegions(strokeCtx, regionIdx);
+  };
+
+  const commitStrokeLayer = () => {
     paintCtx.save();
-    paintCtx.clip(region.clipPath, 'evenodd');
-    paintCtx.beginPath();
-    paintCtx.moveTo(p1.x, p1.y);
-    paintCtx.lineTo(p2.x, p2.y);
-    paintCtx.strokeStyle = activeTool === 'eraser' ? '#ffffff' : activeColor;
-    paintCtx.lineWidth = brushSize;
-    paintCtx.lineCap = 'round';
-    paintCtx.lineJoin = 'round';
-    paintCtx.stroke();
+    paintCtx.setTransform(1, 0, 0, 1, 0, 0);
+    paintCtx.drawImage(strokeCanvas, 0, 0);
     paintCtx.restore();
+    strokeCtx.clearRect(0, 0, SIZE, SIZE);
   };
 
-  const fillRegion = (region) => {
-    paintCtx.save();
-    paintCtx.clip(region.clipPath, 'evenodd');
-    paintCtx.fillStyle = activeColor;
-    paintCtx.fillRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
-    paintCtx.restore();
-  };
-
-  paintCanvas.addEventListener('pointerdown', (e) => {
-    if (activePointerId !== null) return;
-    const pt = getLogicalPoint(e);
-    const region = hitTestRegion(pt.x, pt.y);
-    if (!region) return;
-
-    activePointerId = e.pointerId;
-    paintCanvas.setPointerCapture(e.pointerId);
+  const bucketFillRegion = (regionIdx, pt) => {
     pushHistory();
+    strokeCtx.clearRect(0, 0, SIZE, SIZE);
+    strokeCtx.save();
+    strokeCtx.clip(compiledRegions[regionIdx].path2d);
+    strokeCtx.fillStyle = activeColor;
+    strokeCtx.fillRect(0, 0, SIZE, SIZE);
+    strokeCtx.restore();
+    punchHigherRegions(strokeCtx, regionIdx);
+    commitStrokeLayer();
 
-    if (activeTool === 'bucket') {
-      fillRegion(region);
-      activePointerId = null;
+    positionPencil(pt.x, pt.y);
+    pencilCursor.classList.add('visible', 'bucket-pop');
+    setTimeout(() => pencilCursor.classList.remove('bucket-pop'), 180);
+    evaluateCompletion();
+  };
+
+  canvasFrame.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  canvasFrame.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (activePointerId !== null) return;
+    activePointerId = e.pointerId;
+    canvasFrame.setPointerCapture(e.pointerId);
+
+    if (phase === 1) {
+      isHoldingDraw = true;
+      lastFrameTime = 0;
+      holdBadge.classList.add('hidden');
+      pencilCursor.classList.add('visible', 'drawing');
+      pencilCursor.classList.remove('lifted');
+      requestAnimationFrame(traceLoop);
       return;
     }
 
-    isDrawing = true;
-    activeRegion = region;
-    lastPt = pt;
-    drawSegment(activeRegion, pt, { x: pt.x + 0.01, y: pt.y + 0.01 });
-  });
-
-  paintCanvas.addEventListener('pointermove', (e) => {
-    if (!isDrawing || e.pointerId !== activePointerId || !activeRegion) return;
     const pt = getLogicalPoint(e);
-    drawSegment(activeRegion, lastPt, pt);
+    positionPencil(pt.x, pt.y);
+    pencilCursor.classList.add('visible', 'drawing');
+    pencilCursor.classList.remove('lifted');
+
+    const regIdx = hitTestTopRegion(pt.x, pt.y);
+    if (regIdx === -1) return;
+
+    if (activeTool === 'bucket') {
+      bucketFillRegion(regIdx, pt);
+      return;
+    }
+
+    pushHistory();
+    isPainting = true;
+    activeRegionIdx = regIdx;
+    lastPt = pt;
+    drawStrokeSegment(activeRegionIdx, pt, { x: pt.x + 0.01, y: pt.y + 0.01 });
+  });
+
+  canvasFrame.addEventListener('pointermove', (e) => {
+    if (phase === 1) return;
+    const pt = getLogicalPoint(e);
+    if (e.pointerType === 'mouse' || e.pointerId === activePointerId) {
+      positionPencil(pt.x, pt.y);
+      pencilCursor.classList.add('visible');
+      if (!isPainting) pencilCursor.classList.add('lifted');
+    }
+    if (!isPainting || e.pointerId !== activePointerId || activeRegionIdx === -1) return;
+    drawStrokeSegment(activeRegionIdx, lastPt, pt);
     lastPt = pt;
   });
 
-  const endPointer = (e) => {
+  const endInteraction = (e) => {
+    if (phase === 1) {
+      if (isHoldingDraw) {
+        isHoldingDraw = false;
+        pencilCursor.classList.remove('drawing');
+        pencilCursor.classList.add('lifted');
+      }
+      if (e.pointerId === activePointerId) activePointerId = null;
+      return;
+    }
+
     if (e.pointerId !== activePointerId) return;
-    isDrawing = false;
-    activeRegion = null;
-    lastPt = null;
     activePointerId = null;
+
+    if (isPainting) {
+      commitStrokeLayer();
+      isPainting = false;
+      activeRegionIdx = -1;
+      lastPt = null;
+      evaluateCompletion();
+    }
+
+    pencilCursor.classList.remove('drawing');
+    if (e.pointerType === 'mouse') {
+      pencilCursor.classList.add('lifted');
+    } else {
+      pencilCursor.classList.remove('visible');
+    }
   };
 
-  paintCanvas.addEventListener('pointerup', endPointer);
-  paintCanvas.addEventListener('pointercancel', endPointer);
-
-  const renderDrawingStrip = () => {
-    drawingStrip.innerHTML = '';
-    const list = CATEGORIES[currentCat];
-    list.forEach((item) => {
-      const btn = document.createElement('button');
-      btn.className = 'draw-chip' + (currentDrawing && currentDrawing.id === item.id ? ' active' : '');
-      btn.textContent = item.name;
-      btn.addEventListener('click', () => loadDrawing(item));
-      drawingStrip.appendChild(btn);
-    });
-  };
-
-  document.getElementById('catTabs').addEventListener('click', (e) => {
-    const btn = e.target.closest('.cat-btn');
-    if (!btn) return;
-    const cat = btn.dataset.cat;
-    if (cat === currentCat) return;
-    currentCat = cat;
-    document.querySelectorAll('.cat-btn').forEach((b) => b.classList.toggle('active', b === btn));
-    loadDrawing(CATEGORIES[currentCat][0]);
+  canvasFrame.addEventListener('pointerup', endInteraction);
+  canvasFrame.addEventListener('pointercancel', endInteraction);
+  canvasFrame.addEventListener('pointerleave', (e) => {
+    if (phase === 1) {
+      isHoldingDraw = false;
+      pencilCursor.classList.remove('drawing');
+      pencilCursor.classList.add('lifted');
+      activePointerId = null;
+      return;
+    }
+    if (!isPainting && e.pointerType === 'mouse') {
+      pencilCursor.classList.remove('visible');
+    }
   });
 
   const setTool = (tool) => {
@@ -1045,7 +1853,8 @@
     document.querySelectorAll('[data-tool]').forEach((b) => {
       b.classList.toggle('active', b.dataset.tool === tool);
     });
-    sizeGroup.classList.toggle('hidden-group', tool === 'bucket');
+    sizeGroup.classList.toggle('dim', tool === 'bucket');
+    updatePencilAppearance();
   };
 
   document.querySelectorAll('[data-tool]').forEach((btn) => {
@@ -1059,15 +1868,24 @@
     });
   });
 
-  btnUndo.addEventListener('click', undo);
+  btnUndo.addEventListener('click', () => {
+    if (!history.length) return;
+    const snap = history.pop();
+    paintCtx.putImageData(snap, 0, 0);
+    updateUndoBtn();
+    evaluateCompletion();
+  });
 
   btnClear.addEventListener('click', () => {
     pushHistory();
     clearPaintSurface();
+    hasCelebrated = false;
+    celebrationBar.classList.remove('show');
+    evaluateCompletion();
     showToast('Tuval temizlendi');
   });
 
-  btnSave.addEventListener('click', () => {
+  const exportPNG = () => {
     try {
       const out = document.createElement('canvas');
       out.width = paintCanvas.width;
@@ -1076,50 +1894,115 @@
       oCtx.drawImage(paintCanvas, 0, 0);
       oCtx.drawImage(lineCanvas, 0, 0);
       const link = document.createElement('a');
-      link.download = `boyama-${currentDrawing ? currentDrawing.id : 'resim'}.png`;
+      link.download = `ciz-ve-boya-${ALL_SHAPES[currentIndex].id}.png`;
       link.href = out.toDataURL('image/png');
       link.click();
-      showToast('Resim PNG olarak kaydedildi');
-    } catch (err) {
-      showToast('Kaydetme başarısız oldu');
+      showToast('PNG olarak kaydedildi');
+    } catch (e) {
+      showToast('Kaydetme başarısız');
     }
+  };
+
+  btnSave.addEventListener('click', exportPNG);
+  btnCelebSave.addEventListener('click', exportPNG);
+  btnKeepPainting.addEventListener('click', () => celebrationBar.classList.remove('show'));
+  btnNextShape.addEventListener('click', () => loadShape(currentIndex + 1));
+
+  btnMute.addEventListener('click', () => {
+    muted = !muted;
+    iconSoundOn.style.display = muted ? 'none' : 'block';
+    iconSoundOff.style.display = muted ? 'block' : 'none';
   });
 
   const renderPalette = () => {
     paletteRow.innerHTML = '';
     PALETTE.forEach((color, idx) => {
       const sw = document.createElement('button');
+      sw.type = 'button';
       sw.className = 'swatch' + (idx === 0 ? ' active' : '');
       sw.style.background = color;
-      sw.setAttribute('aria-label', color);
       sw.addEventListener('click', () => {
         activeColor = color;
         if (activeTool === 'eraser') setTool('brush');
         paletteRow.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
         sw.classList.add('active');
+        updatePencilAppearance();
       });
       paletteRow.appendChild(sw);
     });
 
-    const pickerWrap = document.createElement('label');
-    pickerWrap.className = 'color-picker-wrap';
-    pickerWrap.title = 'Özel Renk';
-    const input = document.createElement('input');
-    input.type = 'color';
-    input.value = activeColor;
-    input.addEventListener('input', (e) => {
+    const wrap = document.createElement('label');
+    wrap.className = 'picker-wrap';
+    wrap.title = 'Özel Renk';
+    const inp = document.createElement('input');
+    inp.type = 'color';
+    inp.value = activeColor;
+    inp.addEventListener('input', (e) => {
       activeColor = e.target.value;
       if (activeTool === 'eraser') setTool('brush');
       paletteRow.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+      updatePencilAppearance();
     });
-    pickerWrap.appendChild(input);
-    paletteRow.appendChild(pickerWrap);
+    wrap.appendChild(inp);
+    paletteRow.appendChild(wrap);
   };
 
-  window.addEventListener('resize', fitCanvasFrame);
+  const renderShapeGrid = () => {
+    shapeGrid.innerHTML = '';
+    ALL_SHAPES.forEach((shape, idx) => {
+      if (shape.cat !== modalCat) return;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'shape-card' + (idx === currentIndex ? ' active' : '');
+
+      const pathsHtml = shape.regions.map((d) => `<path d="${d}" fill="#f8fafc" stroke="#0f172a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>`).join('') +
+        (shape.details || []).map((d) => `<path d="${d}" fill="none" stroke="#0f172a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+
+      card.innerHTML = `
+        <div class="thumb-box"><svg viewBox="0 0 600 600">${pathsHtml}</svg></div>
+        <span class="shape-card-name">${shape.name}</span>
+        ${completedIds.has(shape.id) ? '<span class="done-badge">✓</span>' : ''}
+      `;
+      card.addEventListener('click', () => {
+        shapeModal.classList.remove('open');
+        loadShape(idx);
+      });
+      shapeGrid.appendChild(card);
+    });
+  };
+
+  btnOpenShapes.addEventListener('click', () => {
+    modalCatTabs.querySelectorAll('.cat-tab').forEach((t) => {
+      t.classList.toggle('active', t.dataset.cat === modalCat);
+    });
+    renderShapeGrid();
+    shapeModal.classList.add('open');
+  });
+
+  btnCloseShapes.addEventListener('click', () => shapeModal.classList.remove('open'));
+  shapeModal.addEventListener('click', (e) => {
+    if (e.target === shapeModal) shapeModal.classList.remove('open');
+  });
+
+  modalCatTabs.addEventListener('click', (e) => {
+    const tab = e.target.closest('.cat-tab');
+    if (!tab) return;
+    modalCat = tab.dataset.cat;
+    modalCatTabs.querySelectorAll('.cat-tab').forEach((t) => t.classList.toggle('active', t === tab));
+    renderShapeGrid();
+  });
+
+  window.addEventListener('resize', () => {
+    fitCanvasFrame();
+    if (phase === 1) {
+      const pt = getPointAtTraceOffset(drawnLen);
+      positionPencil(pt.x, pt.y);
+    }
+  });
+
   renderPalette();
   fitCanvasFrame();
-  loadDrawing(CATEGORIES.animals[0]);
+  loadShape(0);
 })();
 </script>
 </body>
