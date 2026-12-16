@@ -16,10 +16,11 @@
 
   html, body {
     width: 100vw;
+    width: 100dvw;
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
-    background: #FDFCF9;
+    background: #FFFFFF;
     font-family: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
     touch-action: none;
   }
@@ -29,10 +30,12 @@
     position: fixed;
     inset: 0;
     width: 100vw;
+    width: 100dvw;
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
-    background: #FDFCF9;
+    background: #FFFFFF;
+    touch-action: none;
   }
 
   .paint-layer {
@@ -41,53 +44,65 @@
     width: 100%;
     height: 100%;
     display: block;
+    pointer-events: none;
     touch-action: none;
   }
 
-  #bgCanvas      { z-index: 1; }
-  #shapeCanvas   { z-index: 2; }
-  #glitterCanvas { z-index: 3; pointer-events: none; }
-  #lineCanvas    { z-index: 4; pointer-events: none; }
-  #fxCanvas      { z-index: 35; pointer-events: none; }
+  #bgCanvas    { z-index: 1; }
+  #shapeCanvas { z-index: 2; }
+  #lineCanvas  { z-index: 3; }
+  #fxCanvas    { z-index: 35; }
 
-  /* ==================== SOL ÜST KAPAT / GALERİ BUTONU ==================== */
-  #btnMenu {
+  /* ==================== SOL ÜST YÜZEN BUTONLAR (GALERİ & TAM EKRAN) ==================== */
+  #topLeftControls {
     position: fixed;
-    top: max(12px, env(safe-area-inset-top));
-    left: max(12px, env(safe-area-inset-left));
+    top: max(10px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
     z-index: 30;
-    width: 54px;
-    height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+  }
+
+  .float-btn {
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     border: 3px solid #18181B;
     background: rgba(255, 255, 255, 0.94);
     color: #18181B;
-    font-size: 26px;
+    font-size: 22px;
     font-weight: 900;
     line-height: 1;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
     transition: transform 0.14s ease, background 0.14s ease;
     touch-action: manipulation;
   }
 
-  #btnMenu:active {
+  .float-btn:active {
     transform: scale(0.9);
     background: #FFE600;
   }
 
+  .float-btn svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+  }
+
   /* ==================== SAĞ KENAR SİMLİ PASTEL BOYA PALETİ ==================== */
-  /* Şeffaf zemin: beyaz kutu yok, altındaki arka plan rengi kesintisiz görünür */
   #crayonDock {
     position: fixed;
     right: 0;
     top: 0;
     bottom: 0;
     z-index: 25;
-    width: clamp(122px, 19vw, 185px);
+    width: clamp(118px, 18vw, 176px);
     background: transparent;
     border: none;
     box-shadow: none;
@@ -97,10 +112,10 @@
     scrollbar-width: none;
     touch-action: pan-y;
     pointer-events: auto;
-    padding: max(8px, env(safe-area-inset-top)) 0 max(12px, env(safe-area-inset-bottom)) 6px;
+    padding: max(6px, env(safe-area-inset-top)) 0 max(10px, env(safe-area-inset-bottom)) 6px;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
   }
 
   #crayonDock::-webkit-scrollbar {
@@ -111,7 +126,7 @@
     position: relative;
     flex: 0 0 auto;
     width: 100%;
-    height: clamp(34px, 6.8vh, 46px);
+    height: clamp(32px, 6.4vh, 44px);
     border: none;
     background: transparent;
     padding: 0;
@@ -121,14 +136,14 @@
     align-items: center;
     justify-content: flex-end;
     transform: translateX(16%);
-    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
-    filter: drop-shadow(-3px 3px 4px rgba(0, 0, 0, 0.32));
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
+    filter: drop-shadow(-3px 3px 4px rgba(0, 0, 0, 0.3));
     touch-action: pan-y;
   }
 
   .crayon-item.active {
     transform: translateX(0%) scale(1.04);
-    filter: drop-shadow(-5px 5px 8px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 8px rgba(255, 255, 255, 0.75));
+    filter: drop-shadow(-5px 5px 8px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 8px rgba(255, 255, 255, 0.8));
     z-index: 2;
   }
 
@@ -144,12 +159,12 @@
     position: fixed;
     top: 0;
     left: 0;
-    width: 150px;
-    height: 48px;
+    width: 132px;
+    height: 44px;
     z-index: 40;
     pointer-events: none;
     display: none;
-    transform-origin: 4px 24px;
+    transform-origin: 4px 22px;
     filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.34));
     will-change: transform;
   }
@@ -173,7 +188,7 @@
     align-items: center;
     gap: 8px;
     opacity: 0;
-    transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease;
   }
 
   #celebrationBadge.show {
@@ -196,7 +211,6 @@
     border-radius: 999px;
     border: 4px solid #fff;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-    letter-spacing: 0.5px;
   }
 
   @keyframes popSpin {
@@ -227,15 +241,14 @@
     align-items: center;
     gap: 10px;
     padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.95);
     border-bottom: 2px solid rgba(24, 24, 27, 0.08);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
-    flex-wrap: nowrap;
   }
 
   #btnCloseGallery {
     flex: 0 0 auto;
-    height: 42px;
+    height: 40px;
     padding: 0 16px;
     border-radius: 999px;
     border: 2.5px solid #18181B;
@@ -248,7 +261,6 @@
     align-items: center;
     gap: 6px;
     box-shadow: 0 3px 0 #18181B;
-    transition: transform 0.12s ease;
     touch-action: manipulation;
   }
 
@@ -264,7 +276,6 @@
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
-    padding: 2px 0;
   }
 
   #catJumpBar::-webkit-scrollbar {
@@ -283,12 +294,10 @@
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
-    transition: background 0.15s, border-color 0.15s, transform 0.12s;
     touch-action: manipulation;
   }
 
   .cat-jump-btn:active {
-    transform: scale(0.95);
     background: #E0F2FE;
     border-color: #38B6FF;
   }
@@ -350,7 +359,7 @@
     font-size: 13px;
     font-weight: 800;
     color: #64748B;
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.9);
     padding: 4px 12px;
     border-radius: 999px;
     border: 1.5px solid #E2E8F0;
@@ -363,7 +372,7 @@
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
-    padding: 8px 4px 16px;
+    padding: 6px 4px 16px;
     scrollbar-width: thin;
     touch-action: pan-x pan-y;
   }
@@ -379,8 +388,8 @@
 
   .shape-card {
     position: relative;
-    flex: 0 0 clamp(185px, 28vw, 260px);
-    height: clamp(128px, 26vh, 180px);
+    flex: 0 0 clamp(190px, 28vw, 260px);
+    aspect-ratio: 4 / 3;
     border-radius: 18px;
     background: #FFFFFF;
     border: 3px solid #E2E8F0;
@@ -389,7 +398,7 @@
     flex-direction: column;
     overflow: hidden;
     cursor: pointer;
-    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: transform 0.14s ease, border-color 0.14s ease;
     touch-action: manipulation;
   }
 
@@ -399,7 +408,7 @@
 
   .shape-card.active {
     border-color: #FF5FA2;
-    box-shadow: 0 0 0 4px rgba(255, 95, 162, 0.25), 0 8px 18px rgba(255, 95, 162, 0.2);
+    box-shadow: 0 0 0 4px rgba(255, 95, 162, 0.25);
   }
 
   .shape-card.done {
@@ -424,8 +433,6 @@
   .card-preview svg {
     width: 100%;
     height: 100%;
-    max-width: 100%;
-    max-height: 100%;
     display: block;
   }
 
@@ -449,7 +456,6 @@
     right: 8px;
     font-size: 20px;
     line-height: 1;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
     pointer-events: none;
   }
 
@@ -468,14 +474,23 @@
 <div id="stage">
   <canvas id="bgCanvas" class="paint-layer"></canvas>
   <canvas id="shapeCanvas" class="paint-layer"></canvas>
-  <canvas id="glitterCanvas" class="paint-layer"></canvas>
   <canvas id="lineCanvas" class="paint-layer"></canvas>
   <canvas id="fxCanvas" class="paint-layer"></canvas>
 
-  <!-- Sol üst tek galeri / kapat butonu -->
-  <button id="btnMenu" type="button" aria-label="Şekilleri Seç">✕</button>
+  <!-- Sol üst: Galeri (✕) ve Tam Ekran butonları -->
+  <div id="topLeftControls">
+    <button id="btnMenu" class="float-btn" type="button" aria-label="Şekilleri Seç">✕</button>
+    <button id="btnFullscreen" class="float-btn" type="button" aria-label="Tam Ekran">
+      <svg id="fsIconExpand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+      </svg>
+      <svg id="fsIconCompress" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>
+      </svg>
+    </button>
+  </div>
 
-  <!-- Sağ kenar şeffaf zeminli, kaydırılabilir simli pastel boyalar -->
+  <!-- Sağ kenar şeffaf zeminli, kaydırılabilir 29 simli pastel boya -->
   <aside id="crayonDock" aria-label="Pastel Boyalar"></aside>
 
   <!-- Aktif boyama sırasında parmağı takip eden simli pastel boya -->
@@ -540,10 +555,8 @@
     { name: 'Beyaz',         hex: '#FFFFFF' }
   ];
 
-  const BASE_BG_COLOR = '#FDFCF9';
-
   /* ==========================================================================
-     2. YARDIMCI GEOMETRİ & SVG PATH ÜRETİCİLERİ (0..1000 uzayı)
+     2. GEOMETRİ & SVG PATH YARDIMCILARI (0..1000 uzayı)
      ========================================================================== */
   const n = (v) => Math.round(v * 10) / 10;
 
@@ -623,7 +636,7 @@
   }
 
   /* ==========================================================================
-     3. KATEGORİLER VE 170+ ÇOCUK DOSTU ŞEKİL KÜTÜPHANESİ
+     3. KATEGORİLER VE 185+ ÇOCUK DOSTU ŞEKİL KÜTÜPHANESİ
      ========================================================================== */
   const CATEGORIES = [
     { id: 'geo',    icon: '🔷', title: 'Geometrik Şekiller' },
@@ -644,7 +657,7 @@
     });
   };
 
-  /* -------------------- 1) GEOMETRİK ŞEKİLLER (42 Düz Şekil) -------------------- */
+  /* -------------------- 1) GEOMETRİK ŞEKİLLER (44 Düz Şekil) -------------------- */
   addShape('geo', 'Eşkenar Üçgen', regPolyP(500, 560, 390, 3, -90));
   addShape('geo', 'Dik Üçgen', polyP([[180, 820], [180, 180], [820, 820]]));
   addShape('geo', 'İkizkenar Üçgen', polyP([[500, 140], [210, 840], [790, 840]]));
@@ -681,686 +694,598 @@
   addShape('geo', 'Hilal', 'M 630 150 A 355 355 0 1 0 630 850 A 265 265 0 1 1 630 150 Z');
   addShape('geo', 'Artı', polyP([[380, 140], [620, 140], [620, 380], [860, 380], [860, 620], [620, 620], [620, 860], [380, 860], [380, 620], [140, 620], [140, 380], [380, 380]]));
   addShape('geo', 'Sağ Ok', polyP([[120, 350], [540, 350], [540, 190], [880, 500], [540, 810], [540, 650], [120, 650]]));
+  addShape('geo', 'Sol Ok', polyP([[880, 350], [460, 350], [460, 190], [120, 500], [460, 810], [460, 650], [880, 650]]));
   addShape('geo', 'Yukarı Ok', polyP([[500, 120], [810, 460], [650, 460], [650, 880], [350, 880], [350, 460], [190, 460]]));
+  addShape('geo', 'Aşağı Ok', polyP([[500, 880], [810, 540], [650, 540], [650, 120], [350, 120], [350, 540], [190, 540]]));
   addShape('geo', 'Bulut Şekli', cloudP(500, 540, 1.15));
   addShape('geo', 'Su Damlası', dropP(500, 510, 1.12));
   addShape('geo', 'Kalkan', 'M 190 160 H 810 V 490 C 810 700 660 820 500 890 C 340 820 190 700 190 490 Z');
   addShape('geo', 'Çiçek Rozet', flowerP(500, 500, 8, 430, 260));
   addShape('geo', 'Elmas', polyP([[280, 210], [720, 210], [880, 410], [500, 840], [120, 410]]));
 
-  /* -------------------- 2) HAYVANLAR (42 Sevimli Çizim) -------------------- */
-  // Kedi
+  /* -------------------- 2) HAYVANLAR (46 Sevimli Çizim) -------------------- */
   addShape('animal', 'Kedi',
     'M 230 430 L 210 170 L 390 290 Q 500 255 610 290 L 790 170 L 770 430 C 840 530 820 710 720 790 C 620 860 380 860 280 790 C 180 710 160 530 230 430 Z',
     cuteFace(500, 535, 1.15, false) + ' M 470 555 L 530 555 L 500 590 Z M 500 590 Q 465 645 425 615 M 500 590 Q 535 645 575 615 M 160 550 L 310 570 M 155 615 L 305 610 M 840 550 L 690 570 M 845 615 L 695 610'
   );
-  // Köpek
   addShape('animal', 'Köpek',
     'M 290 280 C 160 260 110 470 160 630 C 190 700 250 690 285 620 C 330 780 420 840 500 840 C 580 840 670 780 715 620 C 750 690 810 700 840 630 C 890 470 840 260 710 280 C 620 200 380 200 290 280 Z',
     cuteFace(500, 500, 1.1, false) + ' ' + ellipseP(500, 575, 48, 34) + ' M 500 609 V 660 M 445 660 Q 500 725 555 660'
   );
-  // Tavşan
   addShape('animal', 'Tavşan',
     'M 380 410 C 330 230 340 110 405 110 C 465 110 480 240 475 390 Q 500 382 525 390 C 520 240 535 110 595 110 C 660 110 670 230 620 410 C 750 470 790 640 730 760 C 660 870 340 870 270 760 C 210 640 250 470 380 410 Z',
     cuteFace(500, 600, 1.05) + ' ' + ellipseP(500, 620, 26, 18) + ' M 395 190 V 350 M 605 190 V 350'
   );
-  // Ayı
   addShape('animal', 'Ayı',
     'M 280 340 A 95 95 0 1 1 415 245 Q 500 225 585 245 A 95 95 0 1 1 720 340 C 820 440 830 660 730 770 C 630 870 370 870 270 770 C 170 660 180 440 280 340 Z',
     cuteFace(500, 520, 1.1, false) + ' ' + ellipseP(500, 625, 120, 90) + ' ' + ellipseP(500, 595, 42, 28) + ' M 500 623 V 665 M 455 665 Q 500 705 545 665'
   );
-  // Panda
   addShape('animal', 'Panda',
     'M 275 335 A 95 95 0 1 1 410 240 Q 500 220 590 240 A 95 95 0 1 1 725 335 C 830 440 835 670 735 775 C 635 875 365 875 265 775 C 165 670 170 440 275 335 Z',
     ellipseP(385, 515, 72, 92) + ' ' + ellipseP(615, 515, 72, 92) + ' ' + circleP(395, 510, 22) + ' ' + circleP(605, 510, 22) + ' ' + ellipseP(500, 620, 44, 28) + ' M 455 685 Q 500 730 545 685'
   );
-  // Aslan
   addShape('animal', 'Aslan',
     flowerP(500, 500, 12, 435, 330),
     circleP(500, 515, 225) + ' ' + cuteFace(500, 510, 1.05, false) + ' M 465 535 L 535 535 L 500 575 Z M 500 575 V 615 M 450 615 Q 500 660 550 615'
   );
-  // Fil
   addShape('animal', 'Fil',
     'M 320 260 C 160 220 90 380 120 560 C 145 680 245 710 315 650 C 350 720 410 755 460 765 V 875 C 460 915 545 915 565 855 C 580 810 535 790 535 765 C 590 755 650 720 685 650 C 755 710 855 680 880 560 C 910 380 840 220 680 260 C 600 185 400 185 320 260 Z',
     cuteFace(500, 470, 1.15, false) + ' M 455 680 Q 500 705 545 680 M 465 735 Q 500 755 535 735'
   );
-  // Balık
   addShape('animal', 'Balık',
     'M 120 500 C 220 260 520 230 690 420 L 870 280 L 830 500 L 870 720 L 690 580 C 520 770 220 740 120 500 Z',
     circleP(285, 455, 28) + ' M 370 340 Q 435 500 370 660 M 475 370 Q 535 500 475 630 M 180 545 Q 230 580 275 545'
   );
-  // Japon Balığı
   addShape('animal', 'Japon Balığı',
     'M 140 500 C 210 290 470 260 630 430 C 740 310 870 300 880 410 C 830 470 830 530 880 590 C 870 700 740 690 630 570 C 470 740 210 710 140 500 Z',
     circleP(280, 460, 32) + ' M 380 350 Q 445 500 380 650 M 185 550 Q 235 585 280 555'
   );
-  // Balina
+  addShape('animal', 'Köpekbalığı',
+    'M 110 560 C 170 430 330 370 450 370 L 520 210 L 590 380 C 700 400 770 460 800 500 L 890 390 L 855 540 L 895 670 L 780 590 C 660 680 420 700 240 660 C 160 640 110 605 110 560 Z',
+    circleP(265, 510, 20) + ' M 150 610 L 210 585 L 250 620 L 295 595 L 330 620 M 425 495 V 575 M 465 495 V 575'
+  );
   addShape('animal', 'Balina',
     'M 130 620 C 130 340 360 250 560 320 C 670 360 720 470 765 510 C 820 430 890 430 890 480 C 890 530 825 565 785 570 C 835 610 885 650 865 690 C 835 730 745 680 715 620 C 660 740 470 790 290 770 C 180 755 130 700 130 620 Z',
     circleP(295, 540, 24) + ' M 145 645 Q 320 690 475 630 M 445 290 Q 445 190 390 175 M 445 290 Q 455 190 515 175'
   );
-  // Yunus
   addShape('animal', 'Yunus',
     'M 120 610 C 180 570 220 530 250 470 C 320 300 540 240 700 360 C 770 415 800 510 820 570 L 900 540 L 855 640 L 895 725 L 775 675 C 670 750 460 740 340 670 C 260 680 150 660 120 610 Z',
     circleP(310, 520, 20) + ' M 205 605 Q 290 625 360 595'
   );
-  // Ahtapot
   addShape('animal', 'Ahtapot',
     'M 270 440 C 270 210 730 210 730 440 C 730 535 685 590 650 615 C 745 650 830 725 810 795 C 790 855 705 835 660 745 C 640 835 585 880 545 865 C 505 850 510 765 500 710 C 490 765 495 850 455 865 C 415 880 360 835 340 745 C 295 835 210 855 190 795 C 170 725 255 650 350 615 C 315 590 270 535 270 440 Z',
     cuteFace(500, 445, 1.2)
   );
-  // Kaplumbağa
   addShape('animal', 'Kaplumbağa',
     'M 230 620 C 230 330 670 330 670 620 C 735 570 845 550 865 620 C 885 690 800 745 700 725 L 675 790 H 585 L 570 725 H 335 L 320 790 H 230 L 210 715 C 155 710 140 655 195 630 Z',
     circleP(785, 625, 18) + ' M 235 635 H 665 M 370 415 L 450 520 L 350 635 M 530 415 L 450 520 L 550 635'
   );
-  // Kelebek
   addShape('animal', 'Kelebek',
     'M 470 360 C 370 160 120 180 120 370 C 120 490 250 530 350 535 C 220 560 165 680 235 775 C 310 870 440 810 475 680 L 500 740 L 525 680 C 560 810 690 870 765 775 C 835 680 780 560 650 535 C 750 530 880 490 880 370 C 880 180 630 160 530 360 C 515 310 485 310 470 360 Z',
     ellipseP(500, 535, 34, 180) + ' ' + circleP(285, 365, 65) + ' ' + circleP(715, 365, 65) + ' ' + circleP(335, 685, 45) + ' ' + circleP(665, 685, 45) + ' M 480 340 Q 430 220 385 215 M 520 340 Q 570 220 615 215'
   );
-  // Baykuş
   addShape('animal', 'Baykuş',
     'M 275 290 L 240 160 L 395 230 Q 500 205 605 230 L 760 160 L 725 290 C 825 410 830 650 725 785 C 625 875 375 875 275 785 C 170 650 175 410 275 290 Z',
     circleP(395, 435, 88) + ' ' + circleP(605, 435, 88) + ' ' + circleP(395, 435, 28) + ' ' + circleP(605, 435, 28) + ' M 465 510 L 535 510 L 500 585 Z ' + ellipseP(500, 710, 145, 115)
   );
-  // Ördek
   addShape('animal', 'Ördek',
     'M 340 430 C 310 280 440 190 560 220 C 660 245 700 320 790 345 C 835 358 835 410 770 420 L 665 435 C 760 510 770 690 660 775 C 540 860 290 855 200 740 C 130 650 140 520 220 480 C 265 460 310 470 340 430 Z',
     circleP(565, 315, 24) + ' M 330 570 Q 490 525 580 645 Q 450 740 315 670 Z'
   );
-  // Civciv
   addShape('animal', 'Civciv',
     'M 480 210 C 445 145 505 125 520 195 C 655 215 745 320 745 455 C 805 495 820 575 760 615 C 745 745 645 835 500 835 C 355 835 255 745 240 615 C 180 575 195 495 255 455 C 255 320 345 215 480 210 Z',
     circleP(425, 415, 22) + ' ' + circleP(575, 415, 22) + ' M 465 465 L 535 465 L 500 530 Z'
   );
-  // Kuş
   addShape('animal', 'Kuş',
     'M 150 560 L 290 490 C 330 330 490 250 635 305 C 715 335 765 390 855 415 L 770 485 C 765 655 615 775 430 765 C 295 758 215 680 150 560 Z',
     circleP(645, 410, 22) + ' M 390 510 Q 545 455 610 580 Q 475 675 375 595 Z'
   );
-  // Penguen
   addShape('animal', 'Penguen',
     'M 340 270 C 340 155 660 155 660 270 C 745 370 815 530 785 655 C 765 725 715 740 685 720 C 660 815 590 865 500 865 C 410 865 340 815 315 720 C 285 740 235 725 215 655 C 185 530 255 370 340 270 Z',
     ellipseP(500, 625, 165, 185) + ' ' + circleP(430, 340, 20) + ' ' + circleP(570, 340, 20) + ' M 465 385 L 535 385 L 500 445 Z'
   );
-  // Kurbağa
+  addShape('animal', 'Flamingo',
+    'M 545 145 C 635 145 675 225 635 295 C 585 375 555 425 565 495 C 695 495 765 585 745 685 C 725 755 625 775 525 765 V 885 H 465 V 765 C 335 765 255 685 275 585 C 295 495 405 475 495 495 C 485 405 515 335 555 275 C 585 235 565 205 525 215 L 455 255 L 485 185 C 505 155 525 145 545 145 Z',
+    circleP(555, 195, 16) + ' M 365 615 Q 515 565 635 645'
+  );
   addShape('animal', 'Kurbağa',
     'M 260 390 A 95 95 0 1 1 435 345 Q 500 330 565 345 A 95 95 0 1 1 740 390 C 835 470 845 660 740 765 C 635 855 365 855 260 765 C 155 660 165 470 260 390 Z',
     circleP(345, 315, 48) + ' ' + circleP(655, 315, 48) + ' ' + circleP(345, 315, 18) + ' ' + circleP(655, 315, 18) + ' M 325 565 Q 500 715 675 565'
   );
-  // Salyangoz
   addShape('animal', 'Salyangoz',
     'M 160 755 C 150 675 210 645 275 645 C 250 470 360 320 515 320 C 665 320 755 460 720 645 H 775 C 835 645 865 695 855 755 C 845 805 790 815 720 815 H 255 C 185 815 165 795 160 755 Z',
     circleP(500, 520, 140) + ' ' + circleP(500, 520, 70) + ' ' + circleP(795, 705, 16) + ' M 790 645 L 820 555 M 745 645 L 765 555'
   );
-  // Uğur Böceği
   addShape('animal', 'Uğur Böceği',
     'M 365 315 C 365 205 635 205 635 315 C 765 375 815 545 775 700 C 735 830 625 875 500 875 C 375 875 265 830 225 700 C 185 545 235 375 365 315 Z',
     'M 330 355 Q 500 390 670 355 M 500 375 V 875 ' + circleP(355, 515, 44) + ' ' + circleP(645, 515, 44) + ' ' + circleP(365, 705, 44) + ' ' + circleP(635, 705, 44) + ' ' + circleP(445, 275, 16) + ' ' + circleP(555, 275, 16)
   );
-  // Arı
   addShape('animal', 'Arı',
     'M 360 385 C 310 215 445 145 500 295 C 555 145 690 215 640 385 C 775 435 830 570 765 690 C 700 805 300 805 235 690 C 170 570 225 435 360 385 Z',
     'M 365 405 V 765 M 500 385 V 780 M 635 405 V 765 ' + circleP(285, 535, 20) + ' M 255 605 Q 295 635 330 605'
   );
-  // Dinozor
   addShape('animal', 'Dinozor',
     'M 570 210 C 685 210 755 270 755 345 C 755 405 695 435 635 435 L 625 560 C 715 595 755 690 735 835 H 625 V 745 H 455 V 835 H 345 V 745 C 245 735 160 675 130 575 C 215 615 285 605 355 565 C 405 535 455 495 485 425 L 485 285 C 485 235 520 210 570 210 Z',
     circleP(650, 290, 20) + ' M 675 365 Q 715 385 745 365 ' + circleP(470, 620, 35) + ' ' + circleP(565, 645, 25)
   );
-  // Koyun
+  addShape('animal', 'At',
+    'M 645 195 L 695 145 L 725 225 C 795 255 835 325 815 395 L 715 415 L 695 545 V 835 H 605 V 665 H 365 V 835 H 275 V 645 C 205 635 165 565 185 485 C 215 435 285 435 355 455 H 555 L 585 275 C 595 235 615 205 645 195 Z',
+    circleP(715, 285, 18) + ' M 585 275 Q 525 325 545 435'
+  );
   addShape('animal', 'Koyun',
     flowerP(500, 500, 10, 425, 325),
     ellipseP(500, 535, 145, 165) + ' ' + cuteFace(500, 545, 0.95)
   );
-  // İnek
   addShape('animal', 'İnek',
     'M 320 245 C 230 190 155 245 190 345 C 145 385 155 465 235 475 C 240 695 345 835 500 835 C 655 835 760 695 765 475 C 845 465 855 385 810 345 C 845 245 770 190 680 245 C 595 195 405 195 320 245 Z',
     cuteFace(500, 465, 1.1, false) + ' ' + ellipseP(500, 665, 175, 115) + ' ' + circleP(435, 650, 22) + ' ' + circleP(565, 650, 22)
   );
-  // Domuzcuk
   addShape('animal', 'Domuzcuk',
     'M 275 340 L 210 185 L 385 255 Q 500 225 615 255 L 790 185 L 725 340 C 830 445 835 665 730 775 C 625 870 375 870 270 775 C 165 665 170 445 275 340 Z',
     cuteFace(500, 470, 1.15, false) + ' ' + ellipseP(500, 610, 115, 78) + ' ' + ellipseP(460, 610, 18, 30) + ' ' + ellipseP(540, 610, 18, 30)
   );
-  // Tilki
   addShape('animal', 'Tilki',
     'M 245 415 L 195 155 L 405 295 Q 500 270 595 295 L 805 155 L 755 415 L 845 555 L 500 855 L 155 555 Z',
     cuteFace(500, 535, 1.1, false) + ' ' + circleP(500, 745, 36) + ' M 195 570 Q 375 615 500 715 Q 625 615 805 570'
   );
-  // Koala
   addShape('animal', 'Koala',
     'M 285 375 A 135 135 0 1 1 395 245 Q 500 215 605 245 A 135 135 0 1 1 715 375 C 775 510 755 705 660 790 C 575 860 425 860 340 790 C 245 705 225 510 285 375 Z',
     cuteFace(500, 505, 1.15, false) + ' ' + ellipseP(500, 585, 58, 86) + ' M 455 710 Q 500 745 545 710'
   );
-  // Sincap
   addShape('animal', 'Sincap',
     'M 565 245 C 675 215 765 300 755 415 C 795 500 795 665 715 765 C 645 845 495 855 405 815 C 215 785 135 615 165 445 C 195 285 335 215 415 315 C 455 365 435 455 375 495 C 425 465 485 345 565 245 Z',
     circleP(645, 355, 22) + ' M 675 415 Q 715 445 745 415'
   );
-  // Kirpi
   addShape('animal', 'Kirpi',
     'M 155 695 L 205 565 L 155 465 L 265 405 L 255 295 L 385 285 L 435 195 L 545 255 L 655 215 L 675 345 C 785 405 865 515 865 625 C 865 745 765 805 645 805 H 265 C 195 805 145 765 155 695 Z',
     circleP(715, 565, 22) + ' ' + circleP(845, 615, 24) + ' M 725 655 Q 765 685 805 655'
   );
-  // Yengeç
   addShape('animal', 'Yengeç',
     'M 275 475 C 165 425 125 305 195 235 C 245 185 325 225 305 305 L 255 325 L 315 385 C 375 345 625 345 685 385 L 745 325 L 695 305 C 675 225 755 185 805 235 C 875 305 835 425 725 475 C 805 555 805 715 695 785 C 585 855 415 855 305 785 C 195 715 195 555 275 475 Z',
     cuteFace(500, 595, 1.2)
   );
-  // Denizyıldızı
   addShape('animal', 'Denizyıldızı',
     starP(500, 520, 405, 185, 5, -90),
     cuteFace(500, 525, 0.95)
   );
-  // Denizanası
   addShape('animal', 'Denizanası',
     'M 215 495 C 215 215 785 215 785 495 C 785 565 735 595 685 595 V 815 C 685 855 625 855 625 815 V 595 H 535 V 835 C 535 875 465 875 465 835 V 595 H 375 V 815 C 375 855 315 855 315 815 V 595 C 265 595 215 565 215 495 Z',
     cuteFace(500, 415, 1.15)
   );
-  // Zürafa
   addShape('animal', 'Zürafa',
     'M 365 205 A 35 35 0 1 1 425 225 H 575 A 35 35 0 1 1 635 205 L 665 325 C 765 345 785 425 705 465 C 715 625 645 785 500 845 C 355 785 285 625 295 465 C 215 425 235 345 335 325 Z',
     cuteFace(500, 495, 1.1, false) + ' ' + ellipseP(500, 675, 135, 95) + ' ' + circleP(455, 665, 16) + ' ' + circleP(545, 665, 16) + ' ' + circleP(385, 395, 28) + ' ' + circleP(615, 395, 28)
   );
-  // Kuğu
   addShape('animal', 'Kuğu',
     'M 585 215 C 685 215 725 315 665 405 C 625 465 605 515 625 565 C 755 565 835 655 815 755 C 795 835 675 855 525 855 H 275 C 165 855 155 735 245 665 C 325 605 435 585 505 585 C 495 495 535 415 575 355 C 605 315 585 285 545 295 L 495 315 L 525 245 C 545 225 565 215 585 215 Z',
     circleP(585, 265, 16) + ' M 335 695 Q 495 645 635 725'
   );
-  // Fare
   addShape('animal', 'Fare',
     'M 275 375 A 145 145 0 1 1 425 265 Q 500 245 575 265 A 145 145 0 1 1 725 375 C 775 515 725 715 500 845 C 275 715 225 515 275 375 Z',
     cuteFace(500, 525, 1.1, false) + ' ' + circleP(500, 725, 34) + ' M 225 615 L 365 625 M 225 675 L 365 665 M 775 615 L 635 625 M 775 675 L 635 665'
   );
-  // Maymun
   addShape('animal', 'Maymun',
     'M 255 415 A 105 105 0 1 1 325 275 C 405 195 595 195 675 275 A 105 105 0 1 1 745 415 C 785 555 745 735 645 815 C 555 875 445 875 355 815 C 255 735 215 555 255 415 Z',
     ellipseP(500, 625, 175, 135) + ' ' + cuteFace(500, 485, 1.1, false) + ' M 425 635 Q 500 715 575 635'
   );
-  // Kaplan
   addShape('animal', 'Kaplan',
     'M 270 330 A 90 90 0 1 1 405 240 Q 500 215 595 240 A 90 90 0 1 1 730 330 C 835 445 840 665 735 775 C 630 875 370 875 265 775 C 160 665 165 445 270 330 Z',
     cuteFace(500, 515, 1.15, false) + ' M 465 555 L 535 555 L 500 595 Z M 500 595 V 635 M 445 635 Q 500 685 555 635 M 500 225 V 325 M 445 235 L 460 315 M 555 235 L 540 315 M 195 515 H 295 M 705 515 H 805'
   );
-  // Fok Balığı
   addShape('animal', 'Fok Balığı',
     'M 265 765 C 185 765 145 705 175 645 C 215 575 305 555 345 485 C 375 345 425 225 535 225 C 645 225 705 315 695 435 C 745 505 795 615 795 715 C 795 775 735 795 665 785 L 265 765 Z',
     cuteFace(545, 365, 0.95, false) + ' ' + circleP(545, 405, 22) + ' M 435 405 H 505 M 585 405 H 655'
   );
-  // Tavuk
   addShape('animal', 'Tavuk',
     'M 455 235 C 455 155 525 145 535 215 C 565 155 635 175 615 245 C 695 275 735 345 735 425 L 825 465 L 735 505 C 725 685 615 815 455 815 C 275 815 165 695 165 555 C 165 445 235 385 325 385 C 345 295 395 245 455 235 Z',
     circleP(625, 385, 22) + ' M 305 555 Q 455 505 535 615 Q 415 705 295 635 Z'
   );
-  // Arı Kuşu / Papağan
   addShape('animal', 'Papağan',
     'M 365 245 C 485 185 645 225 695 335 C 775 355 815 435 765 515 L 695 485 C 695 645 615 765 475 845 L 395 775 C 285 695 245 535 285 385 C 305 315 325 265 365 245 Z',
     circleP(565, 365, 26) + ' M 365 495 Q 505 465 555 625 Q 415 695 345 585 Z'
   );
-  // Deve
   addShape('animal', 'Deve',
     'M 155 695 L 185 505 C 215 375 325 355 375 455 C 435 335 565 335 615 455 L 675 345 C 705 265 785 245 835 285 C 865 315 855 375 805 385 L 745 395 L 725 565 V 815 H 635 V 665 H 355 V 815 H 265 V 675 Z',
     circleP(775, 315, 16)
   );
+  addShape('animal', 'Tırtıl',
+    'M 155 565 A 95 95 0 1 1 325 505 A 95 95 0 1 1 505 505 A 95 95 0 1 1 685 505 A 105 105 0 1 1 785 655 C 725 715 615 705 565 655 C 505 705 405 705 355 655 C 285 705 165 685 155 565 Z',
+    circleP(765, 535, 18) + ' M 755 435 L 795 345 M 715 445 L 725 345 M 745 605 Q 785 635 815 605'
+  );
 
-  /* -------------------- 3) MEYVE & SEBZELER (35 Çizim) -------------------- */
-  // Elma
+  /* -------------------- 3) MEYVE & SEBZELER (36 Çizim) -------------------- */
   addShape('fruit', 'Elma',
     'M 500 285 C 645 175 845 275 835 495 C 825 715 675 855 545 835 C 515 825 485 825 455 835 C 325 855 175 715 165 495 C 155 275 355 175 500 285 Z',
     'M 500 285 Q 515 175 565 145 M 525 215 Q 635 145 675 215 Q 585 265 525 215 Z'
   );
-  // Armut
   addShape('fruit', 'Armut',
     'M 500 185 C 595 185 635 285 645 385 C 665 485 785 545 785 675 C 785 815 665 885 500 885 C 335 885 215 815 215 675 C 215 545 335 485 355 385 C 365 285 405 185 500 185 Z',
     'M 500 185 V 115 M 505 145 Q 615 105 645 175 Q 555 205 505 145 Z'
   );
-  // Muz
   addShape('fruit', 'Muz',
     'M 715 175 C 795 255 825 455 715 645 C 595 825 365 875 185 785 C 155 765 165 715 215 705 C 385 695 545 615 615 455 C 665 345 655 245 665 185 C 675 155 700 155 715 175 Z',
     'M 345 765 Q 555 705 685 435'
   );
-  // Çilek
   addShape('fruit', 'Çilek',
     'M 215 425 C 215 265 365 235 500 265 C 635 235 785 265 785 425 C 785 625 615 855 500 875 C 385 855 215 625 215 425 Z',
     'M 285 305 L 385 245 L 445 305 L 500 215 L 555 305 L 615 245 L 715 305 ' + circleP(385, 465, 16) + ' ' + circleP(500, 445, 16) + ' ' + circleP(615, 465, 16) + ' ' + circleP(435, 605, 16) + ' ' + circleP(565, 605, 16) + ' ' + circleP(500, 725, 16)
   );
-  // Karpuz Dilimi
   addShape('fruit', 'Karpuz Dilimi',
     'M 115 365 H 885 A 385 385 0 0 1 115 365 Z',
     'M 165 365 A 335 335 0 0 0 835 365 ' + circleP(345, 495, 18) + ' ' + circleP(500, 545, 18) + ' ' + circleP(655, 495, 18) + ' ' + circleP(425, 615, 18) + ' ' + circleP(575, 615, 18)
   );
-  // Bütün Karpuz
   addShape('fruit', 'Bütün Karpuz',
     ellipseP(500, 500, 405, 325),
     'M 285 235 Q 345 500 285 765 M 425 185 Q 475 500 425 815 M 575 185 Q 525 500 575 815 M 715 235 Q 655 500 715 765'
   );
-  // Üzüm
   addShape('fruit', 'Üzüm',
     'M 325 325 C 245 325 205 425 255 495 C 215 565 265 665 345 675 C 345 755 415 845 500 865 C 585 845 655 755 655 675 C 735 665 785 565 745 495 C 795 425 755 325 675 325 C 625 255 375 255 325 325 Z',
     circleP(365, 415, 78) + ' ' + circleP(500, 415, 78) + ' ' + circleP(635, 415, 78) + ' ' + circleP(430, 555, 78) + ' ' + circleP(570, 555, 78) + ' ' + circleP(500, 695, 78) + ' M 500 275 V 175'
   );
-  // Kiraz
   addShape('fruit', 'Kiraz',
     'M 345 535 A 155 155 0 1 0 495 690 A 155 155 0 1 0 655 535 C 615 395 545 255 500 175 C 455 255 385 395 345 535 Z',
     circleP(345, 690, 155) + ' ' + circleP(655, 690, 155)
   );
-  // Portakal
   addShape('fruit', 'Portakal',
     circleP(500, 530, 345),
     'M 500 185 V 125 M 505 155 Q 625 105 665 185 Q 565 225 505 155 Z ' + circleP(365, 445, 12) + ' ' + circleP(425, 395, 12) + ' ' + circleP(625, 475, 12)
   );
-  // Limon
   addShape('fruit', 'Limon',
     'M 135 500 C 175 455 215 325 345 275 C 455 235 545 235 655 275 C 785 325 825 455 865 500 C 825 545 785 675 655 725 C 545 765 455 765 345 725 C 215 675 175 545 135 500 Z',
     'M 315 395 Q 500 325 685 395'
   );
-  // Ananas
   addShape('fruit', 'Ananas',
     'M 500 115 L 555 265 L 675 185 L 625 335 C 745 385 775 555 745 715 C 715 845 615 885 500 885 C 385 885 285 845 255 715 C 225 555 255 385 375 335 L 325 185 L 445 265 Z',
     'M 315 445 L 685 745 M 285 595 L 585 845 M 685 445 L 315 745 M 715 595 L 415 845'
   );
-  // Avokado
   addShape('fruit', 'Avokado',
     'M 500 145 C 625 145 685 295 725 455 C 765 625 725 865 500 865 C 275 865 235 625 275 455 C 315 295 375 145 500 145 Z',
     circleP(500, 625, 125)
   );
-  // Şeftali
+  addShape('fruit', 'Mango',
+    'M 535 165 C 725 165 805 375 735 585 C 675 765 505 875 355 845 C 235 815 205 665 245 505 C 295 315 395 165 535 165 Z',
+    'M 535 165 Q 565 115 615 125'
+  );
   addShape('fruit', 'Şeftali',
     heartP(500, 545, 1.12),
     'M 500 295 Q 565 535 500 815'
   );
-  // Erik
   addShape('fruit', 'Erik',
     ellipseP(500, 535, 295, 345),
     'M 500 190 V 125 M 500 225 Q 565 535 500 845'
   );
-  // Kavun
   addShape('fruit', 'Kavun',
     ellipseP(500, 500, 385, 315),
     'M 215 500 Q 500 325 785 500 M 215 500 Q 500 675 785 500'
   );
-  // Nar
   addShape('fruit', 'Nar',
     'M 425 235 L 455 145 L 500 205 L 545 145 L 575 235 C 745 275 835 425 825 595 C 815 775 675 875 500 875 C 325 875 185 775 175 595 C 165 425 255 275 425 235 Z',
     'M 365 475 Q 500 415 635 475'
   );
-  // İncir
   addShape('fruit', 'İncir',
     'M 500 165 C 555 165 585 265 645 365 C 735 495 765 655 695 775 C 625 865 375 865 305 775 C 235 655 265 495 355 365 C 415 265 445 165 500 165 Z',
     'M 455 295 Q 415 555 445 775 M 545 295 Q 585 555 555 775'
   );
-  // Kivi
   addShape('fruit', 'Kivi',
     circleP(500, 500, 365),
     ellipseP(500, 500, 115, 95) + ' ' + circleP(345, 395, 14) + ' ' + circleP(655, 395, 14) + ' ' + circleP(345, 605, 14) + ' ' + circleP(655, 605, 14) + ' ' + circleP(500, 315, 14) + ' ' + circleP(500, 685, 14)
   );
-  // Böğürtlen
   addShape('fruit', 'Böğürtlen',
     flowerP(500, 545, 10, 355, 275),
     circleP(415, 475, 55) + ' ' + circleP(585, 475, 55) + ' ' + circleP(500, 585, 55) + ' ' + circleP(415, 665, 55) + ' ' + circleP(585, 665, 55)
   );
-  // Hindistan Cevizi
   addShape('fruit', 'Hindistan Cevizi',
     circleP(500, 500, 355),
     circleP(435, 425, 34) + ' ' + circleP(565, 425, 34) + ' ' + circleP(500, 545, 34)
   );
-  // Havuç
   addShape('fruit', 'Havuç',
     'M 425 265 L 365 135 L 475 215 L 500 115 L 525 215 L 635 135 L 575 265 C 655 295 675 385 635 505 L 535 845 C 515 895 485 895 465 845 L 365 505 C 325 385 345 295 425 265 Z',
     'M 395 425 H 525 M 445 555 H 575 M 425 685 H 535'
   );
-  // Domates
   addShape('fruit', 'Domates',
     ellipseP(500, 545, 365, 305),
     'M 365 295 L 455 245 L 500 175 L 545 245 L 635 295 L 545 315 L 500 355 L 455 315 Z'
   );
-  // Biber
   addShape('fruit', 'Biber',
     'M 335 315 C 215 315 195 515 245 715 C 285 835 395 865 500 835 C 605 865 715 835 755 715 C 805 515 785 315 665 315 C 605 265 395 265 335 315 Z',
     'M 500 275 Q 515 175 565 155 M 395 335 Q 355 575 395 805 M 605 335 Q 645 575 605 805'
   );
-  // Patlıcan
   addShape('fruit', 'Patlıcan',
     'M 455 235 L 500 145 L 545 235 C 665 275 735 455 745 645 C 755 815 635 885 500 885 C 365 885 245 815 255 645 C 265 455 335 275 455 235 Z',
     'M 355 345 L 445 285 L 500 355 L 555 285 L 645 345'
   );
-  // Brokoli
   addShape('fruit', 'Brokoli',
     'M 365 575 C 225 575 165 435 245 335 C 265 215 405 165 500 225 C 595 165 735 215 755 335 C 835 435 775 575 635 575 L 595 845 H 405 Z',
     'M 455 575 V 785 M 545 575 V 785'
   );
-  // Balkabağı
   addShape('fruit', 'Balkabağı',
     'M 455 255 L 475 155 H 545 L 535 255 C 735 255 855 395 855 575 C 855 755 715 865 500 865 C 285 865 145 755 145 575 C 145 395 265 255 455 255 Z',
     'M 365 275 Q 275 565 365 845 M 635 275 Q 725 565 635 845 M 500 255 V 865'
   );
-  // Mantar
   addShape('fruit', 'Mantar',
     'M 155 535 C 155 225 845 225 845 535 C 845 595 745 615 625 615 L 645 845 H 355 L 375 615 C 255 615 155 595 155 535 Z',
     'M 375 615 H 625 ' + circleP(345, 425, 52) + ' ' + circleP(525, 355, 62) + ' ' + circleP(675, 455, 46)
   );
-  // Mısır
   addShape('fruit', 'Mısır',
     'M 500 145 C 625 145 675 315 675 495 C 745 455 795 515 765 645 C 735 775 625 865 500 865 C 375 865 265 775 235 645 C 205 515 255 455 325 495 C 325 315 375 145 500 145 Z',
     'M 345 355 H 655 M 335 475 H 665 M 435 195 V 575 M 565 195 V 575'
   );
-  // Turp
   addShape('fruit', 'Turp',
     'M 425 275 L 365 145 L 485 225 L 545 135 L 575 275 C 725 315 785 455 745 605 C 705 735 575 795 500 885 C 425 795 295 735 255 605 C 215 455 275 315 425 275 Z',
     'M 355 515 H 525 M 445 625 H 615'
   );
-  // Soğan
   addShape('fruit', 'Soğan',
     'M 500 145 L 545 285 C 725 355 815 495 805 645 C 795 795 665 875 500 875 C 335 875 205 795 195 645 C 185 495 275 355 455 285 Z',
     'M 425 315 Q 325 585 415 845 M 575 315 Q 675 585 585 845'
   );
-  // Sarımsak
   addShape('fruit', 'Sarımsak',
     'M 465 165 H 535 L 555 325 C 735 375 825 515 805 675 C 785 815 655 875 500 875 C 345 875 215 815 195 675 C 175 515 265 375 445 325 Z',
     'M 445 325 Q 345 615 425 855 M 555 325 Q 655 615 575 855'
   );
-  // Bezelye
   addShape('fruit', 'Bezelye',
     'M 145 675 C 185 415 465 215 855 245 C 835 555 565 815 145 675 Z',
     circleP(345, 585, 65) + ' ' + circleP(515, 495, 72) + ' ' + circleP(685, 385, 62)
   );
-  // Patates
   addShape('fruit', 'Patates',
     'M 225 465 C 245 275 455 205 645 255 C 815 305 855 495 785 655 C 715 805 465 845 305 765 C 175 695 195 575 225 465 Z',
     circleP(385, 445, 18) + ' ' + circleP(615, 415, 14) + ' ' + circleP(545, 635, 16)
   );
-  // Salatalık
   addShape('fruit', 'Salatalık',
     'M 215 735 C 155 675 185 575 285 475 L 595 215 C 675 145 775 175 805 245 C 835 315 795 405 715 475 L 405 745 C 325 805 255 775 215 735 Z',
     'M 345 555 L 645 305 ' + circleP(435, 585, 12) + ' ' + circleP(565, 475, 12)
   );
-  // Lahana
   addShape('fruit', 'Lahana',
     flowerP(500, 500, 7, 405, 325),
     circleP(500, 500, 215) + ' M 500 285 V 715 M 500 500 L 355 385 M 500 500 L 645 385'
   );
 
-  /* -------------------- 4) ARAÇLAR & UZAY (26 Çizim) -------------------- */
-  // Araba
+  /* -------------------- 4) ARAÇLAR & UZAY (30 Çizim) -------------------- */
   addShape('space', 'Araba',
     'M 135 555 L 225 535 L 315 335 H 665 L 765 535 L 865 555 V 705 H 135 Z',
     rectP(335, 375, 145, 135, 18) + ' ' + rectP(515, 375, 145, 135, 18) + ' ' + circleP(305, 705, 78) + ' ' + circleP(695, 705, 78)
   );
-  // Yarış Arabası
   addShape('space', 'Yarış Arabası',
     'M 115 625 L 225 545 L 395 445 H 605 L 745 535 L 885 585 V 695 H 115 Z',
     circleP(295, 695, 76) + ' ' + circleP(715, 695, 76) + ' M 425 465 H 585 L 655 545 H 375 Z'
   );
-  // Kamyon
   addShape('space', 'Kamyon',
     'M 125 325 H 605 V 505 H 765 L 865 595 V 725 H 125 Z',
     rectP(635, 535, 135, 95, 12) + ' ' + circleP(285, 725, 76) + ' ' + circleP(725, 725, 76) + ' M 605 505 V 725'
   );
-  // İtfaiye
   addShape('space', 'İtfaiye',
     'M 135 375 H 745 L 865 525 V 725 H 135 Z',
     rectP(185, 425, 425, 95, 12) + ' ' + rectP(655, 435, 115, 115, 12) + ' ' + circleP(295, 725, 76) + ' ' + circleP(715, 725, 76) + ' M 255 425 V 520 M 345 425 V 520 M 435 425 V 520 M 525 425 V 520'
   );
-  // Polis Arabası
   addShape('space', 'Polis Arabası',
     'M 135 565 L 225 535 L 315 355 H 445 V 295 H 555 V 355 H 675 L 765 535 L 865 565 V 715 H 135 Z',
     rectP(335, 395, 145, 125, 14) + ' ' + rectP(515, 395, 145, 125, 14) + ' ' + circleP(305, 715, 76) + ' ' + circleP(695, 715, 76)
   );
-  // Otobüs
   addShape('space', 'Otobüs',
     rectP(125, 295, 750, 425, 45),
     rectP(175, 355, 135, 145, 14) + ' ' + rectP(345, 355, 135, 145, 14) + ' ' + rectP(515, 355, 135, 145, 14) + ' ' + rectP(685, 355, 145, 145, 14) + ' ' + circleP(295, 720, 74) + ' ' + circleP(705, 720, 74)
   );
-  // Traktör
   addShape('space', 'Traktör',
     'M 215 265 H 525 V 465 H 775 L 815 685 H 175 V 465 H 215 Z',
     rectP(265, 315, 215, 155, 14) + ' ' + circleP(335, 685, 118) + ' ' + circleP(715, 725, 74)
   );
-  // Tren
+  addShape('space', 'Kepçe',
+    'M 135 585 H 495 V 345 H 295 L 245 485 H 135 Z M 495 455 L 705 245 L 845 465 L 785 575 L 675 495 L 685 385 L 495 555 Z',
+    rectP(315, 385, 135, 105, 12) + ' ' + rectP(165, 645, 365, 95, 45)
+  );
   addShape('space', 'Tren',
     'M 145 315 H 435 V 455 H 645 V 325 H 745 V 455 H 825 L 865 705 H 145 Z',
     rectP(195, 365, 185, 135, 14) + ' ' + circleP(285, 715, 86) + ' ' + circleP(525, 725, 74) + ' ' + circleP(735, 725, 74)
   );
-  // Uçak
   addShape('space', 'Uçak',
     'M 135 500 L 225 365 H 295 L 275 455 H 445 L 365 215 H 465 L 615 455 H 775 C 855 455 885 500 885 500 C 885 500 855 545 775 545 H 615 L 465 785 H 365 L 445 545 H 275 L 295 635 H 225 Z',
     circleP(675, 500, 22) + ' ' + circleP(595, 500, 22) + ' ' + circleP(515, 500, 22)
   );
-  // Helikopter
   addShape('space', 'Helikopter',
     'M 155 245 H 775 V 295 H 505 V 365 C 665 365 775 455 775 575 C 775 685 665 745 505 745 H 385 L 215 625 H 145 V 495 H 215 L 355 545 C 365 445 415 385 455 365 V 295 H 155 Z',
     'M 525 415 C 645 415 715 475 715 565 H 525 Z M 365 795 H 745'
   );
-  // Sıcak Hava Balonu
   addShape('space', 'Sıcak Hava Balonu',
     'M 500 135 C 715 135 805 315 765 485 C 725 625 605 695 575 755 V 865 H 425 V 755 C 395 695 275 625 235 485 C 195 315 285 135 500 135 Z',
     'M 425 755 H 575 M 375 185 Q 315 455 445 715 M 625 185 Q 685 455 555 715 M 500 135 V 755'
   );
-  // Yelkenli
   addShape('space', 'Yelkenli',
     'M 495 145 L 775 565 H 515 V 615 H 845 L 755 815 H 245 L 155 615 H 475 V 565 H 225 Z',
     'M 495 145 V 615 M 195 695 H 805'
   );
-  // Gemi
   addShape('space', 'Gemi',
     'M 345 275 H 445 V 375 H 545 V 275 H 645 V 375 H 725 V 545 H 865 L 775 795 H 225 L 135 545 H 275 V 375 H 345 Z',
     circleP(345, 655, 34) + ' ' + circleP(500, 655, 34) + ' ' + circleP(655, 655, 34) + ' M 275 545 H 725'
   );
-  // Denizaltı
   addShape('space', 'Denizaltı',
     'M 455 245 H 565 V 305 H 515 V 385 H 605 V 465 C 765 465 865 535 865 625 C 865 715 765 785 605 785 H 335 C 205 785 135 715 135 625 C 135 535 205 465 335 465 H 395 V 385 H 455 Z',
     circleP(345, 625, 48) + ' ' + circleP(500, 625, 48) + ' ' + circleP(655, 625, 48)
   );
-  // Roket
   addShape('space', 'Roket',
     'M 500 115 C 625 225 655 415 645 605 L 775 745 L 635 765 L 575 865 H 425 L 365 765 L 225 745 L 355 605 C 345 415 375 225 500 115 Z',
     circleP(500, 445, 82) + ' M 365 615 H 635'
   );
-  // UFO
   addShape('space', 'UFO',
     'M 315 455 C 315 275 685 275 685 455 C 815 485 885 555 885 615 C 885 695 715 745 500 745 C 285 745 115 695 115 615 C 115 555 185 485 315 455 Z',
     'M 315 455 Q 500 505 685 455 ' + circleP(285, 615, 32) + ' ' + circleP(500, 635, 36) + ' ' + circleP(715, 615, 32)
   );
-  // Uzay Mekiği
   addShape('space', 'Uzay Mekiği',
     'M 500 125 C 585 215 605 385 605 515 L 825 725 V 805 H 605 L 565 865 H 435 L 395 805 H 175 V 725 L 395 515 C 395 385 415 215 500 125 Z',
     rectP(455, 315, 90, 65, 16) + ' M 395 515 V 805 M 605 515 V 805'
   );
-  // Satürn
+  addShape('space', 'Kuyruklu Yıldız',
+    'M 645 255 L 715 175 L 705 285 L 815 315 L 715 365 L 735 475 L 645 405 L 205 785 L 435 455 L 255 575 L 545 315 L 525 205 Z',
+    circleP(645, 325, 45)
+  );
   addShape('space', 'Satürn',
     'M 125 625 C 105 565 185 485 305 445 C 335 315 455 245 585 275 C 675 295 735 355 755 435 C 855 435 895 475 875 535 C 855 595 775 655 685 685 C 625 765 505 795 395 755 C 325 735 275 685 255 625 C 165 665 135 655 125 625 Z',
     circleP(500, 520, 235) + ' M 155 615 Q 500 665 845 505'
   );
-  // Dünya
   addShape('space', 'Dünya',
     circleP(500, 500, 365),
     'M 285 335 Q 405 365 445 475 Q 375 565 255 545 M 585 225 Q 695 335 665 485 Q 755 555 785 655 M 445 645 Q 555 625 585 755'
   );
-  // Ay Kraterli
   addShape('space', 'Dolunay',
     circleP(500, 500, 365),
     circleP(365, 385, 62) + ' ' + circleP(625, 445, 48) + ' ' + circleP(465, 645, 72) + ' ' + circleP(645, 655, 34)
   );
-  // Güneş
   addShape('space', 'Güneş',
     starP(500, 500, 425, 295, 12, -90),
     circleP(500, 500, 225) + ' ' + cuteFace(500, 505, 1.05)
   );
-  // Astronot Kaskı
   addShape('space', 'Astronot Kaskı',
     'M 215 515 C 215 245 785 245 785 515 C 785 685 715 795 625 835 H 375 C 285 795 215 685 215 515 Z',
     rectP(295, 355, 410, 275, 105)
   );
-  // Uydu
   addShape('space', 'Uydu',
     'M 125 365 H 365 V 455 H 415 V 355 H 585 V 455 H 635 V 365 H 875 V 635 H 635 V 545 H 585 V 645 H 415 V 545 H 365 V 635 H 125 Z',
     'M 245 365 V 635 M 755 365 V 635 M 125 500 H 365 M 635 500 H 875 ' + circleP(500, 500, 45)
   );
-  // Bisiklet
   addShape('space', 'Bisiklet',
     'M 145 645 A 145 145 0 1 1 435 645 H 565 A 145 145 0 1 1 855 645 A 145 145 0 1 1 565 645 H 435 A 145 145 0 1 1 145 645 Z',
     'M 290 645 L 435 425 H 655 L 710 645 M 435 425 L 515 645 L 655 425 M 385 375 H 485 M 625 345 H 715'
   );
-  // Scooter
   addShape('space', 'Scooter',
     'M 205 745 A 75 75 0 1 1 355 745 H 645 A 75 75 0 1 1 795 745 L 725 745 L 675 235 H 585 V 195 H 725 V 235 L 775 745 H 205 Z',
     circleP(280, 745, 75) + ' ' + circleP(720, 745, 75)
   );
-  // Lokomotif
   addShape('space', 'Lokomotif',
     'M 165 265 H 445 V 425 H 645 V 295 H 745 V 425 H 825 V 685 H 165 Z',
     rectP(215, 325, 175, 145, 14) + ' ' + circleP(305, 695, 92) + ' ' + circleP(545, 705, 76) + ' ' + circleP(735, 705, 76)
   );
+  addShape('space', 'Ambulans',
+    'M 135 355 H 685 L 865 515 V 725 H 135 Z',
+    rectP(655, 425, 125, 115, 12) + ' ' + circleP(295, 725, 76) + ' ' + circleP(715, 725, 76) + ' M 365 445 H 445 V 505 H 505 V 585 H 445 V 645 H 365 V 585 H 305 V 505 H 365 Z'
+  );
+  addShape('space', 'Taksi',
+    'M 135 555 L 225 535 L 315 355 H 435 V 295 H 565 V 355 H 675 L 765 535 L 865 555 V 705 H 135 Z',
+    rectP(335, 395, 145, 125, 14) + ' ' + rectP(515, 395, 145, 125, 14) + ' ' + circleP(305, 705, 76) + ' ' + circleP(695, 705, 76) + ' M 215 615 H 785'
+  );
 
-  /* -------------------- 5) DOĞA & EŞYALAR (30 Çizim) -------------------- */
-  // Ev
+  /* -------------------- 5) DOĞA & EŞYALAR (32 Çizim) -------------------- */
   addShape('nature', 'Ev',
     'M 500 145 L 865 445 H 775 V 845 H 225 V 445 H 135 Z',
     rectP(425, 595, 150, 250, 14) + ' ' + rectP(275, 495, 115, 115, 12) + ' ' + rectP(610, 495, 115, 115, 12) + ' M 225 445 H 775'
   );
-  // Şato
   addShape('nature', 'Şato',
     'M 165 325 H 245 V 395 H 315 V 325 H 395 V 445 H 445 V 225 L 500 135 L 555 225 V 445 H 605 V 325 H 685 V 395 H 755 V 325 H 835 V 845 H 165 Z',
     'M 415 845 V 665 A 85 85 0 0 1 585 665 V 845 Z ' + rectP(235, 525, 85, 115, 10) + ' ' + rectP(680, 525, 85, 115, 10)
   );
-  // Çadır
   addShape('nature', 'Çadır',
     'M 500 165 L 865 815 H 135 Z',
     'M 500 475 L 625 815 H 375 Z M 500 165 V 475'
   );
-  // İglo
   addShape('nature', 'İglo',
     'M 135 765 A 365 365 0 0 1 865 765 Z',
     'M 395 765 V 605 A 105 105 0 0 1 605 605 V 765 M 185 585 H 815 M 295 455 H 705'
   );
-  // Ağaç
   addShape('nature', 'Ağaç',
     'M 425 635 C 255 635 175 495 245 365 C 255 215 415 145 500 195 C 585 145 745 215 755 365 C 825 495 745 635 575 635 V 865 H 425 Z',
     'M 425 635 H 575 ' + circleP(365, 395, 38) + ' ' + circleP(585, 345, 38) + ' ' + circleP(525, 485, 38)
   );
-  // Çam Ağacı
   addShape('nature', 'Çam Ağacı',
     'M 500 125 L 705 385 H 605 L 775 585 H 655 L 825 755 H 575 V 875 H 425 V 755 H 175 L 345 585 H 225 L 395 385 H 295 Z',
     'M 425 755 H 575'
   );
-  // Palmiye
   addShape('nature', 'Palmiye',
     'M 455 345 C 335 245 195 285 155 385 C 255 375 345 385 435 425 L 405 865 H 535 L 555 425 C 645 385 735 375 845 385 C 805 285 665 245 545 345 C 615 215 745 165 785 195 C 685 135 555 175 500 265 C 445 175 315 135 215 195 C 255 165 385 215 455 345 Z',
     circleP(465, 435, 32) + ' ' + circleP(535, 435, 32)
   );
-  // Kaktüs
   addShape('nature', 'Kaktüs',
     'M 425 225 A 75 75 0 0 1 575 225 V 485 H 665 V 345 A 55 55 0 0 1 775 345 V 535 C 775 605 715 625 655 625 H 575 V 855 H 425 V 585 H 345 C 285 585 225 565 225 495 V 345 A 55 55 0 0 1 335 345 V 445 H 425 Z',
     'M 500 225 V 815 M 280 355 V 515 M 720 355 V 555'
   );
-  // Papatya
   addShape('nature', 'Papatya',
     flowerP(500, 500, 10, 425, 225),
     circleP(500, 500, 145) + ' ' + cuteFace(500, 505, 0.85)
   );
-  // Lale
+  addShape('nature', 'Ayçiçeği',
+    flowerP(500, 500, 14, 435, 275),
+    circleP(500, 500, 195) + ' M 385 425 L 615 575 M 615 425 L 385 575'
+  );
   addShape('nature', 'Lale',
     'M 275 245 C 335 245 415 315 445 365 L 500 185 L 555 365 C 585 315 665 245 725 245 C 765 445 695 625 545 655 V 865 H 455 V 655 C 305 625 235 445 275 245 Z',
     'M 455 655 H 545'
   );
-  // Gökkuşağı
   addShape('nature', 'Gökkuşağı',
     'M 125 715 A 375 375 0 0 1 875 715 H 715 A 215 215 0 0 0 285 715 Z',
     'M 175 715 A 325 325 0 0 1 825 715 M 230 715 A 270 270 0 0 1 770 715'
   );
-  // Kardan Adam
   addShape('nature', 'Kardan Adam',
     'M 385 265 A 125 125 0 1 1 615 265 C 675 315 695 395 645 465 C 745 535 775 685 705 795 C 635 885 365 885 295 795 C 225 685 255 535 355 465 C 305 395 325 315 385 265 Z',
     circleP(455, 295, 16) + ' ' + circleP(545, 295, 16) + ' M 500 335 L 595 355 L 500 375 Z ' + circleP(500, 565, 22) + ' ' + circleP(500, 665, 22) + ' ' + circleP(500, 765, 22)
   );
-  // Doğum Günü Pastası
   addShape('nature', 'Doğum Günü Pastası',
     'M 475 155 H 525 V 325 H 745 V 555 H 825 V 835 H 175 V 555 H 255 V 325 H 475 Z',
     'M 255 555 H 745 M 255 425 Q 345 485 435 425 Q 500 485 565 425 Q 655 485 745 425 M 175 675 Q 295 735 415 675 Q 500 735 585 675 Q 705 735 825 675'
   );
-  // Dondurma Külahı
   addShape('nature', 'Dondurma Külahı',
     'M 325 465 C 265 445 255 345 335 305 C 345 185 455 135 500 135 C 545 135 655 185 665 305 C 745 345 735 445 675 465 L 500 885 Z',
     'M 325 465 H 675 M 385 565 L 585 665 M 615 565 L 415 665'
   );
-  // Cupcake
   addShape('nature', 'Cupcake',
     'M 235 525 C 185 445 245 345 335 335 C 355 215 445 155 500 155 C 555 155 645 215 665 335 C 755 345 815 445 765 525 L 705 845 H 295 Z',
     'M 235 525 H 765 M 375 525 L 395 845 M 500 525 V 845 M 625 525 L 605 845'
   );
-  // Şekerleme
+  addShape('nature', 'Lolipop',
+    'M 500 135 A 225 225 0 1 1 465 582 V 875 H 535 V 582 A 225 225 0 0 1 500 135 Z',
+    circleP(500, 360, 145) + ' ' + circleP(500, 360, 72)
+  );
   addShape('nature', 'Şekerleme',
     'M 135 345 L 305 445 C 345 315 655 315 695 445 L 865 345 V 655 L 695 555 C 655 685 345 685 305 555 L 135 655 Z',
     circleP(500, 500, 175) + ' M 395 365 Q 500 500 395 635 M 605 365 Q 500 500 605 635'
   );
-  // Hediye Paketi
   addShape('nature', 'Hediye Paketi',
     'M 365 215 C 315 145 455 125 500 255 C 545 125 685 145 635 215 L 585 275 H 815 V 425 H 775 V 845 H 225 V 425 H 185 V 275 H 415 Z',
     'M 225 425 H 775 M 455 275 V 845 M 545 275 V 845'
   );
-  // Balon
   addShape('nature', 'Balon',
     'M 500 135 C 685 135 765 285 755 455 C 745 615 625 715 535 745 L 565 805 H 435 L 465 745 C 375 715 255 615 245 455 C 235 285 315 135 500 135 Z',
     'M 365 265 Q 325 355 355 445 M 500 805 Q 465 865 525 915'
   );
-  // Şemsiye
   addShape('nature', 'Şemsiye',
     'M 135 535 C 135 235 865 235 865 535 C 785 485 695 485 625 535 C 575 495 545 495 525 515 V 785 C 525 875 395 875 395 785 H 445 C 445 815 475 815 475 785 V 515 C 455 495 425 495 375 535 C 305 485 215 485 135 535 Z',
     'M 500 285 Q 375 395 375 535 M 500 285 Q 625 395 625 535'
   );
-  // Taç
   addShape('nature', 'Taç',
     'M 145 275 L 325 495 L 500 215 L 675 495 L 855 275 L 795 775 H 205 Z',
     'M 215 665 H 785 ' + circleP(500, 565, 42) + ' ' + circleP(335, 585, 30) + ' ' + circleP(665, 585, 30)
   );
-  // Robot
   addShape('nature', 'Robot',
     'M 475 145 H 525 V 225 H 665 V 445 H 765 V 685 H 695 V 855 H 565 V 735 H 435 V 855 H 305 V 685 H 235 V 445 H 335 V 225 H 475 Z',
     rectP(385, 285, 75, 65, 12) + ' ' + rectP(540, 285, 75, 65, 12) + ' ' + rectP(415, 385, 170, 32, 10) + ' ' + rectP(395, 505, 210, 145, 18)
   );
-  // Gitar
   addShape('nature', 'Gitar',
     'M 455 125 H 545 V 415 C 625 425 675 485 645 555 C 725 605 745 735 675 815 C 605 885 395 885 325 815 C 255 735 275 605 355 555 C 325 485 375 425 455 415 Z',
     circleP(500, 625, 68) + ' ' + rectP(425, 745, 150, 38, 10)
   );
-  // Kupa
   addShape('nature', 'Kupa',
     'M 245 215 H 755 V 445 C 755 575 655 655 545 675 V 765 H 675 V 845 H 325 V 765 H 455 V 675 C 345 655 245 575 245 445 Z',
     starP(500, 445, 115, 52, 5, -90)
   );
-  // Çanta
   addShape('nature', 'Okul Çantası',
     'M 365 265 C 365 155 635 155 635 265 C 755 285 805 395 805 535 V 835 H 195 V 535 C 195 395 245 285 365 265 Z',
     rectP(295, 545, 410, 215, 28) + ' M 225 445 H 775'
   );
-  // Gözlük
   addShape('nature', 'Gözlük',
     'M 135 455 C 135 345 425 345 445 455 H 555 C 575 345 865 345 865 455 C 865 655 565 655 545 525 H 455 C 435 655 135 655 135 455 Z',
     circleP(295, 495, 105) + ' ' + circleP(705, 495, 105)
   );
-  // Kitap
   addShape('nature', 'Kitap',
     'M 135 235 C 295 195 435 225 500 295 C 565 225 705 195 865 235 V 785 C 705 745 565 775 500 845 C 435 775 295 745 135 785 Z',
     'M 500 295 V 845 M 215 365 H 415 M 215 465 H 415 M 215 565 H 415 M 585 365 H 785 M 585 465 H 785 M 585 565 H 785'
   );
-  // Saat
   addShape('nature', 'Saat',
     circleP(500, 500, 365),
     circleP(500, 500, 295) + ' M 500 500 V 285 M 500 500 L 655 565 ' + circleP(500, 500, 22)
   );
-  // Şapka
   addShape('nature', 'Şapka',
     'M 305 565 V 255 C 305 185 695 185 695 255 V 565 C 835 585 885 655 865 715 C 835 775 685 795 500 795 C 315 795 165 775 135 715 C 115 655 165 585 305 565 Z',
     'M 305 495 H 695 M 305 565 H 695'
   );
-  // Yaprak
   addShape('nature', 'Yaprak',
     'M 500 135 C 745 225 825 495 715 695 C 645 815 545 845 500 855 C 455 845 355 815 285 695 C 175 495 255 225 500 135 Z',
     'M 500 205 V 885 M 500 415 L 345 325 M 500 415 L 655 325 M 500 575 L 325 495 M 500 575 L 675 495'
   );
-  // Yıldızlı Asa
   addShape('nature', 'Yıldızlı Asa',
     'M 500 115 L 565 275 L 735 285 L 605 395 L 645 565 L 535 485 V 885 H 465 V 485 L 355 565 L 395 395 L 265 285 L 435 275 Z',
     circleP(500, 355, 65)
@@ -1393,17 +1318,12 @@
           <stop offset="100%" stop-color="${lo}"/>
         </linearGradient>
       </defs>
-      <!-- Yuvarlak mum uç (sola bakar) -->
       <path d="M 46 6 L 14 14 Q 3 18 3 23 Q 3 28 14 32 L 46 40 Z"
             fill="url(#cg_${uid})" stroke="${strokeCol}" stroke-width="1.5" stroke-linejoin="round"/>
-      <!-- Uç parlaklığı -->
       <path d="M 42 12 L 15 18 Q 10 20 15 22 L 42 18 Z" fill="rgba(255,255,255,0.45)"/>
-      <!-- Kalın pastel gövde -->
       <rect x="44" y="4" width="136" height="38" rx="5"
             fill="url(#cg_${uid})" stroke="${strokeCol}" stroke-width="1.5"/>
-      <!-- Parlak üst yansıma -->
       <rect x="47" y="8" width="130" height="7" rx="3.5" fill="rgba(255,255,255,0.42)"/>
-      <!-- Kağıt sargı ve dalgalı şeritler -->
       <rect x="64" y="5" width="76" height="36" fill="rgba(255,255,255,0.20)"/>
       <rect x="64" y="5" width="7" height="36" fill="${bandCol}" opacity="0.88"/>
       <rect x="133" y="5" width="7" height="36" fill="${bandCol}" opacity="0.88"/>
@@ -1411,7 +1331,6 @@
             fill="none" stroke="${bandCol}" stroke-width="3" stroke-linecap="round" opacity="0.82"/>
       <path d="M 129 9 Q 123 14 129 19 Q 135 24 129 29 Q 123 34 129 38"
             fill="none" stroke="${bandCol}" stroke-width="3" stroke-linecap="round" opacity="0.82"/>
-      <!-- Parlayan sim yıldızları -->
       <path d="M 96 13 L 98 18 L 103 20 L 98 22 L 96 27 L 94 22 L 89 20 L 94 18 Z" fill="#FFFFFF" opacity="0.95"/>
       <path d="M 114 23 L 115.5 27 L 119.5 28.5 L 115.5 30 L 114 34 L 112.5 30 L 108.5 28.5 L 112.5 27 Z" fill="#FFFFFF" opacity="0.9"/>
       <circle cx="86" cy="31" r="2" fill="#FFFFFF" opacity="0.88"/>
@@ -1423,21 +1342,23 @@
   }
 
   /* ==========================================================================
-     5. DOM REFERANSLARI VE DURUM DEĞİŞKENLERİ
+     5. DOM REFERANSLARI & DURUM DEĞİŞKENLERİ
      ========================================================================== */
+  const stage = document.getElementById('stage');
   const bgCanvas = document.getElementById('bgCanvas');
   const shapeCanvas = document.getElementById('shapeCanvas');
-  const glitterCanvas = document.getElementById('glitterCanvas');
   const lineCanvas = document.getElementById('lineCanvas');
   const fxCanvas = document.getElementById('fxCanvas');
 
   const bgCtx = bgCanvas.getContext('2d', { alpha: false });
   const shapeCtx = shapeCanvas.getContext('2d');
-  const glitterCtx = glitterCanvas.getContext('2d');
   const lineCtx = lineCanvas.getContext('2d');
   const fxCtx = fxCanvas.getContext('2d');
 
   const btnMenu = document.getElementById('btnMenu');
+  const btnFullscreen = document.getElementById('btnFullscreen');
+  const fsIconExpand = document.getElementById('fsIconExpand');
+  const fsIconCompress = document.getElementById('fsIconCompress');
   const crayonDock = document.getElementById('crayonDock');
   const activeCrayonCursor = document.getElementById('activeCrayonCursor');
   const celebrationBadge = document.getElementById('celebrationBadge');
@@ -1449,56 +1370,59 @@
   const gallerySections = document.getElementById('gallerySections');
   const emptySearchMsg = document.getElementById('emptySearchMsg');
 
-  // Kapsama ölçümü için düşük çözünürlüklü offscreen maske (sıfır kasma)
-  const MASK_W = 160;
-  const MASK_H = 100;
+  // 1x CSS çözünürlüklü güvenilir dokunma maskesi (yüksek DPR telefonlarda %100 doğru)
   const maskCanvas = document.createElement('canvas');
-  maskCanvas.width = MASK_W;
-  maskCanvas.height = MASK_H;
   const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+  let maskAlpha = null;
 
-  const paintTrackCanvas = document.createElement('canvas');
-  paintTrackCanvas.width = MASK_W;
-  paintTrackCanvas.height = MASK_H;
-  const paintTrackCtx = paintTrackCanvas.getContext('2d', { willReadFrequently: true });
+  // Otomatik sıkı sınır kutusu (bounding box) ölçüm tuvali
+  const bboxCanvas = document.createElement('canvas');
+  bboxCanvas.width = 200;
+  bboxCanvas.height = 200;
+  const bboxCtx = bboxCanvas.getContext('2d', { willReadFrequently: true });
+  const bboxCache = new Map();
 
-  let W = window.innerWidth;
-  let H = window.innerHeight;
+  // Hızlı kapsama ızgarası (44 x 28)
+  const GRID_W = 44;
+  const GRID_H = 28;
+  const gridZone = new Uint8Array(GRID_W * GRID_H);    // 0: palet, 1: şekil, 2: arka plan
+  const gridPainted = new Uint8Array(GRID_W * GRID_H); // 0 veya 1
+  let totalShapeCells = 1;
+  let totalBgCells = 1;
+  let paintedShapeCells = 0;
+  let paintedBgCells = 0;
+
+  let stageW = Math.max(1, Math.round(window.innerWidth));
+  let stageH = Math.max(1, Math.round(window.innerHeight));
   let DPR = Math.min(window.devicePixelRatio || 1, 2);
-  let dockWidth = 150;
-  let dockLeft = W - dockWidth;
+  let dockWidth = 140;
+  let dockLeft = stageW - dockWidth;
 
   let currentShapeIdx = 0;
-  let selectedColor = CRAYONS[1].hex; // Parlak Kırmızı başlangıç
-  let brushRadius = 48;
+  let selectedColor = CRAYONS[1].hex;
+  let brushRadius = 46;
 
   let outerPath = null;
   let detailPath = null;
-  let shapeTransform = { tx: 0, ty: 0, scale: 1 };
-
-  // Maske pikselleri: 1 = şekil içi, 2 = boyanabilir arka plan, 0 = palet altı
-  let zoneMap = new Uint8Array(MASK_W * MASK_H);
-  let totalShapePx = 1;
-  let totalBgPx = 1;
 
   let isDrawing = false;
   let activePointerId = null;
-  let activeZone = null; // 'shape' | 'bg'
+  let paintMode = null; // 'shape' | 'bg'
   let lastPt = null;
   let strokeDistAcc = 0;
   let isCelebrating = false;
   let advanceTimer = null;
 
-  // Tamamlanan şekiller (localStorage)
+  // Tamamlanan şekiller
   let completedSet = new Set();
   try {
-    const saved = JSON.parse(localStorage.getItem('boya_studyosu_done_v2') || '[]');
+    const saved = JSON.parse(localStorage.getItem('boya_studyosu_done_v3') || '[]');
     if (Array.isArray(saved)) completedSet = new Set(saved);
   } catch (_) {}
 
   function saveCompleted() {
     try {
-      localStorage.setItem('boya_studyosu_done_v2', JSON.stringify([...completedSet]));
+      localStorage.setItem('boya_studyosu_done_v3', JSON.stringify([...completedSet]));
     } catch (_) {}
   }
 
@@ -1531,7 +1455,53 @@
   }
 
   /* ==========================================================================
-     7. SAĞ PALETİ OLUŞTURMA
+     7. TAM EKRAN KONTROLÜ
+     ========================================================================== */
+  function isFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function updateFullscreenIcon() {
+    const active = isFullscreen();
+    fsIconExpand.style.display = active ? 'none' : 'block';
+    fsIconCompress.style.display = active ? 'block' : 'none';
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (!isFullscreen()) {
+        const el = document.documentElement;
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock('landscape');
+          }
+        } catch (_) {}
+      } else {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    } catch (_) {}
+    updateFullscreenIcon();
+  }
+
+  btnFullscreen.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleFullscreen();
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    updateFullscreenIcon();
+    scheduleResize();
+  });
+  document.addEventListener('webkitfullscreenchange', () => {
+    updateFullscreenIcon();
+    scheduleResize();
+  });
+
+  /* ==========================================================================
+     8. SAĞ PALETİ OLUŞTURMA
      ========================================================================== */
   function buildCrayonDock() {
     crayonDock.innerHTML = '';
@@ -1564,34 +1534,41 @@
   }
 
   /* ==========================================================================
-     8. TUVAL BOYUTLANDIRMA & ŞEKİL YERLEŞİMİ
+     9. OTOMATİK SIKI SINIR KUTUSU (BOUNDING BOX) İLE DEV ŞEKİL ÖLÇEKLEME
      ========================================================================== */
-  function resizeCanvases(preserveShape = true) {
-    W = window.innerWidth;
-    H = window.innerHeight;
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+  function getShapeTightBBox(sh) {
+    if (bboxCache.has(sh.id)) return bboxCache.get(sh.id);
 
-    const dockRect = crayonDock.getBoundingClientRect();
-    dockWidth = dockRect.width || Math.min(185, Math.max(122, W * 0.19));
-    dockLeft = Math.max(100, W - dockWidth);
+    bboxCtx.clearRect(0, 0, 200, 200);
+    bboxCtx.save();
+    bboxCtx.scale(0.2, 0.2); // 1000 -> 200
+    bboxCtx.fillStyle = '#000';
+    bboxCtx.strokeStyle = '#000';
+    bboxCtx.lineWidth = 14;
+    const p = new Path2D(sh.outer);
+    bboxCtx.fill(p);
+    bboxCtx.stroke(p);
+    bboxCtx.restore();
 
-    // Tek büyük çocuk dostu fırça boyutu
-    brushRadius = Math.max(40, Math.min(56, Math.min(dockLeft, H) * 0.088));
-
-    [bgCanvas, shapeCanvas, glitterCanvas, lineCanvas, fxCanvas].forEach(cv => {
-      cv.width = Math.round(W * DPR);
-      cv.height = Math.round(H * DPR);
-      cv.style.width = W + 'px';
-      cv.style.height = H + 'px';
-    });
-
-    [bgCtx, shapeCtx, glitterCtx, lineCtx, fxCtx].forEach(ctx => {
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    });
-
-    if (preserveShape) {
-      loadShape(currentShapeIdx);
+    const data = bboxCtx.getImageData(0, 0, 200, 200).data;
+    let minX = 200, minY = 200, maxX = 0, maxY = 0;
+    for (let y = 0; y < 200; y++) {
+      for (let x = 0; x < 200; x++) {
+        if (data[(y * 200 + x) * 4 + 3] > 20) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
     }
+
+    const box = (maxX > minX && maxY > minY)
+      ? { minX: minX * 5, minY: minY * 5, maxX: (maxX + 1) * 5, maxY: (maxY + 1) * 5 }
+      : { minX: 120, minY: 120, maxX: 880, maxY: 880 };
+
+    bboxCache.set(sh.id, box);
+    return box;
   }
 
   function buildTransformedPath(svgPathStr, tx, ty, scale) {
@@ -1600,6 +1577,39 @@
     const mat = new DOMMatrix().translate(tx, ty).scale(scale, scale);
     out.addPath(raw, mat);
     return out;
+  }
+
+  /* ==========================================================================
+     10. TUVAL BOYUTLANDIRMA & ŞEKİL YÜKLEME
+     ========================================================================== */
+  function resizeCanvases() {
+    stageW = Math.max(1, Math.round(window.innerWidth));
+    stageH = Math.max(1, Math.round(window.innerHeight));
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+    const dockRect = crayonDock.getBoundingClientRect();
+    dockWidth = Math.round(dockRect.width || Math.min(176, Math.max(118, stageW * 0.18)));
+    dockLeft = Math.max(100, stageW - dockWidth);
+
+    // Tek en büyük çocuk dostu fırça çapı
+    const brushDiam = Math.max(44, Math.min(stageW, stageH) * 0.115);
+    brushRadius = brushDiam / 2;
+
+    [bgCanvas, shapeCanvas, lineCanvas, fxCanvas].forEach(cv => {
+      cv.width = Math.round(stageW * DPR);
+      cv.height = Math.round(stageH * DPR);
+      cv.style.width = stageW + 'px';
+      cv.style.height = stageH + 'px';
+    });
+
+    [bgCtx, shapeCtx, lineCtx, fxCtx].forEach(ctx => {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    });
+
+    maskCanvas.width = stageW;
+    maskCanvas.height = stageH;
+
+    loadShape(currentShapeIdx);
   }
 
   function loadShape(idx) {
@@ -1613,197 +1623,197 @@
     currentShapeIdx = (idx + SHAPES.length) % SHAPES.length;
     const sh = SHAPES[currentShapeIdx];
 
-    // Şekli oynanabilir alanda büyük ve ortalı konumlandır
-    const scale = Math.min(dockLeft * 0.84, H * 0.86) / 1000;
-    const tx = dockLeft / 2 - 500 * scale;
-    const ty = H / 2 - 500 * scale;
-    shapeTransform = { tx, ty, scale };
+    // Sıkı bounding box ile şekli oynanabilir alana ~%84 yükseklik ve ~%82 genişlikte sığdır
+    const box = getShapeTightBBox(sh);
+    const bw = Math.max(10, box.maxX - box.minX);
+    const bh = Math.max(10, box.maxY - box.minY);
+    const scale = Math.min((dockLeft * 0.82) / bw, (stageH * 0.84) / bh);
+    const cx = (box.minX + box.maxX) / 2;
+    const cy = (box.minY + box.maxY) / 2;
+    const tx = dockLeft / 2 - cx * scale;
+    const ty = stageH / 2 - cy * scale;
 
     outerPath = buildTransformedPath(sh.outer, tx, ty, scale);
     detailPath = sh.details ? buildTransformedPath(sh.details, tx, ty, scale) : null;
 
-    // Katmanları sıfırla
+    // 1. Katman (bgCanvas): Düz beyaz başlangıç
     bgCtx.save();
     bgCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    bgCtx.fillStyle = BASE_BG_COLOR;
-    bgCtx.fillRect(0, 0, W, H);
+    bgCtx.fillStyle = '#FFFFFF';
+    bgCtx.fillRect(0, 0, stageW, stageH);
     bgCtx.restore();
 
-    shapeCtx.clearRect(0, 0, W, H);
-    glitterCtx.clearRect(0, 0, W, H);
-    fxCtx.clearRect(0, 0, W, H);
+    // 2. Katman (shapeCanvas): Şeffaf temizle + sadece dış silüeti düz beyaz doldur (source-atop kilidi!)
+    shapeCtx.save();
+    shapeCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    shapeCtx.globalCompositeOperation = 'source-over';
+    shapeCtx.clearRect(0, 0, stageW, stageH);
+    shapeCtx.fillStyle = '#FFFFFF';
+    shapeCtx.fill(outerPath);
+    shapeCtx.restore();
 
-    // Kalın, net siyah çizgileri çiz
-    lineCtx.clearRect(0, 0, W, H);
+    // 3. Katman (lineCanvas): Kalın ve net siyah çizgiler
     lineCtx.save();
+    lineCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    lineCtx.clearRect(0, 0, stageW, stageH);
     lineCtx.lineCap = 'round';
     lineCtx.lineJoin = 'round';
     lineCtx.strokeStyle = '#18181B';
-    lineCtx.lineWidth = Math.max(6, Math.min(11, 16 * scale));
+    lineCtx.lineWidth = Math.max(6, Math.min(12, 16 * scale));
     lineCtx.stroke(outerPath);
     if (detailPath) {
-      lineCtx.lineWidth = Math.max(4.5, Math.min(8.5, 12.5 * scale));
+      lineCtx.lineWidth = Math.max(4.5, Math.min(9, 12.5 * scale));
       lineCtx.stroke(detailPath);
     }
     lineCtx.restore();
 
-    buildCoverageMask();
+    // 4. Katman (fxCanvas)
+    fxCtx.clearRect(0, 0, stageW, stageH);
+
+    // 1x CSS çözünürlüklü dokunma maskesi + kapsama ızgarası
+    maskCtx.clearRect(0, 0, stageW, stageH);
+    maskCtx.fillStyle = '#000000';
+    maskCtx.fill(outerPath);
+    maskAlpha = maskCtx.getImageData(0, 0, stageW, stageH).data;
+
+    buildCoverageGrid();
   }
 
-  function buildCoverageMask() {
-    maskCtx.clearRect(0, 0, MASK_W, MASK_H);
-    paintTrackCtx.clearRect(0, 0, MASK_W, MASK_H);
+  function buildCoverageGrid() {
+    gridPainted.fill(0);
+    totalShapeCells = 0;
+    totalBgCells = 0;
+    paintedShapeCells = 0;
+    paintedBgCells = 0;
 
-    const sx = MASK_W / W;
-    const sy = MASK_H / H;
-    const dockMaskX = Math.floor(dockLeft * sx);
+    const cellW = stageW / GRID_W;
+    const cellH = stageH / GRID_H;
 
-    maskCtx.save();
-    maskCtx.scale(sx, sy);
-    maskCtx.fillStyle = '#FF0000';
-    maskCtx.fill(outerPath);
-    maskCtx.restore();
-
-    const data = maskCtx.getImageData(0, 0, MASK_W, MASK_H).data;
-    totalShapePx = 0;
-    totalBgPx = 0;
-
-    for (let y = 0; y < MASK_H; y++) {
-      for (let x = 0; x < MASK_W; x++) {
-        const idx = y * MASK_W + x;
-        if (x >= dockMaskX) {
-          zoneMap[idx] = 0;
+    for (let gy = 0; gy < GRID_H; gy++) {
+      const py = Math.min(stageH - 1, Math.floor((gy + 0.5) * cellH));
+      for (let gx = 0; gx < GRID_W; gx++) {
+        const px = Math.min(stageW - 1, Math.floor((gx + 0.5) * cellW));
+        const gi = gy * GRID_W + gx;
+        if (px >= dockLeft) {
+          gridZone[gi] = 0;
           continue;
         }
-        if (data[idx * 4 + 3] > 128) {
-          zoneMap[idx] = 1;
-          totalShapePx++;
+        if (maskAlpha[(py * stageW + px) * 4 + 3] > 0) {
+          gridZone[gi] = 1;
+          totalShapeCells++;
         } else {
-          zoneMap[idx] = 2;
-          totalBgPx++;
+          gridZone[gi] = 2;
+          totalBgCells++;
         }
       }
     }
-    if (totalShapePx < 1) totalShapePx = 1;
-    if (totalBgPx < 1) totalBgPx = 1;
+    if (totalShapeCells < 1) totalShapeCells = 1;
+    if (totalBgCells < 1) totalBgCells = 1;
+  }
+
+  function markGridCovered(x, y, mode) {
+    const targetZone = mode === 'shape' ? 1 : 2;
+    const r = brushRadius * 0.92;
+    const cellW = stageW / GRID_W;
+    const cellH = stageH / GRID_H;
+
+    const gx0 = Math.max(0, Math.floor((x - r) / cellW));
+    const gx1 = Math.min(GRID_W - 1, Math.floor((x + r) / cellW));
+    const gy0 = Math.max(0, Math.floor((y - r) / cellH));
+    const gy1 = Math.min(GRID_H - 1, Math.floor((y + r) / cellH));
+    const r2 = r * r;
+
+    for (let gy = gy0; gy <= gy1; gy++) {
+      const cy = (gy + 0.5) * cellH;
+      const dy = cy - y;
+      for (let gx = gx0; gx <= gx1; gx++) {
+        const gi = gy * GRID_W + gx;
+        if (gridPainted[gi] || gridZone[gi] !== targetZone) continue;
+        const cx = (gx + 0.5) * cellW;
+        const dx = cx - x;
+        if (dx * dx + dy * dy <= r2) {
+          gridPainted[gi] = 1;
+          if (targetZone === 1) paintedShapeCells++;
+          else paintedBgCells++;
+        }
+      }
+    }
   }
 
   /* ==========================================================================
-     9. BOYAMA MOTORU (ŞEKİL / ARKA PLAN AYRI + PALET ALTI RENK YANSITMA)
+     11. BOYAMA MOTORU (source-atop ŞEKİL KİLİDİ + PALET ALTI RENK UZATMA)
      ========================================================================== */
-  function mirrorBgUnderDock() {
-    // Palet sınırının hemen solundaki 2px'lik şeridi palet altına yatay olarak kesintisiz uzat
-    const srcX = Math.max(0, Math.round((dockLeft - 4) * DPR));
-    const srcW = Math.max(1, Math.round(2 * DPR));
-    const dstX = Math.round(dockLeft * DPR);
-    const dstW = Math.max(0, bgCanvas.width - dstX);
-    if (dstW <= 0) return;
-
-    bgCtx.save();
-    bgCtx.setTransform(1, 0, 0, 1, 0, 0);
-    bgCtx.imageSmoothingEnabled = false;
-    bgCtx.drawImage(bgCanvas, srcX, 0, srcW, bgCanvas.height, dstX, 0, dstW, bgCanvas.height);
-    bgCtx.restore();
-  }
-
   function drawStrokeSegment(x1, y1, x2, y2) {
-    const isShape = activeZone === 'shape';
+    const isShape = paintMode === 'shape';
     const ctx = isShape ? shapeCtx : bgCtx;
 
     ctx.save();
-    if (isShape) {
-      // Sadece en dış şekil sınırına kırp (iç detay çizgileri serbestçe boyanır)
-      ctx.clip(outerPath);
-    } else {
-      // Sadece şeklin dışı VE palet solunda kalan alan
-      const bgClip = new Path2D();
-      bgClip.rect(0, 0, dockLeft, H);
-      bgClip.addPath(outerPath);
-      ctx.clip(bgClip, 'evenodd');
-    }
-
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.globalCompositeOperation = isShape ? 'source-atop' : 'source-over';
     ctx.strokeStyle = selectedColor;
-    ctx.fillStyle = selectedColor;
     ctx.lineWidth = brushRadius * 2;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
     ctx.stroke();
-    ctx.restore();
 
-    // Arka plan boyanıyorsa ve palete yakınsa palet altını anında eşitle
-    if (!isShape && (x1 > dockLeft - brushRadius - 12 || x2 > dockLeft - brushRadius - 12)) {
-      mirrorBgUnderDock();
+    // Arka plan boyaması palete 70px yaklaştıysa o Y bandında palet altını aynı renkle kesintisiz uzat
+    if (!isShape && (x1 > dockLeft - 70 || x2 > dockLeft - 70)) {
+      const yTop = Math.max(0, Math.min(y1, y2) - brushRadius);
+      const yBot = Math.min(stageH, Math.max(y1, y2) + brushRadius);
+      ctx.fillStyle = selectedColor;
+      ctx.fillRect(dockLeft - 2, yTop, dockWidth + 4, Math.max(1, yBot - yTop));
     }
 
-    // Sim parıltılarını ayrı glitterCanvas katmanına (palet soluna kırpılı) ekle
-    drawGlitterAlong(x1, y1, x2, y2, isShape);
-
-    // Kapsama takip tuvaline işle
-    const sx = MASK_W / W;
-    const sy = MASK_H / H;
-    paintTrackCtx.save();
-    paintTrackCtx.strokeStyle = isShape ? '#FF0000' : '#00FF00';
-    paintTrackCtx.lineWidth = Math.max(2, brushRadius * 2 * Math.min(sx, sy));
-    paintTrackCtx.lineCap = 'round';
-    paintTrackCtx.beginPath();
-    paintTrackCtx.moveTo(x1 * sx, y1 * sy);
-    paintTrackCtx.lineTo(x2 * sx, y2 * sy);
-    paintTrackCtx.stroke();
-    paintTrackCtx.restore();
-  }
-
-  function drawGlitterAlong(x1, y1, x2, y2, isShape) {
+    // Simli pastel dokusu
     const dist = Math.hypot(x2 - x1, y2 - y1);
     strokeDistAcc += dist;
-    if (strokeDistAcc < 14 && dist > 0.5) return;
-    strokeDistAcc = 0;
-
-    glitterCtx.save();
-    if (isShape) {
-      glitterCtx.clip(outerPath);
-    } else {
-      const bgClip = new Path2D();
-      bgClip.rect(0, 0, dockLeft - 1, H);
-      bgClip.addPath(outerPath);
-      glitterCtx.clip(bgClip, 'evenodd');
+    if (strokeDistAcc >= 14 || dist < 0.5) {
+      strokeDistAcc = 0;
+      for (let i = 0; i < 3; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const rad = Math.random() * brushRadius * 0.82;
+        const gx = x2 + Math.cos(a) * rad;
+        const gy = y2 + Math.sin(a) * rad;
+        if (!isShape && gx >= dockLeft - 2) continue;
+        const sz = 1.6 + Math.random() * 2.2;
+        ctx.fillStyle = Math.random() > 0.35 ? 'rgba(255,255,255,0.78)' : 'rgba(255,245,157,0.82)';
+        ctx.beginPath();
+        ctx.arc(gx, gy, sz, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
-    const count = 3;
-    for (let i = 0; i < count; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const rad = Math.random() * brushRadius * 0.85;
-      const gx = x2 + Math.cos(angle) * rad;
-      const gy = y2 + Math.sin(angle) * rad;
-      if (!isShape && gx >= dockLeft - 2) continue;
-      const size = 1.6 + Math.random() * 2.4;
-      glitterCtx.fillStyle = Math.random() > 0.35 ? 'rgba(255,255,255,0.82)' : 'rgba(255,245,157,0.85)';
-      glitterCtx.beginPath();
-      glitterCtx.arc(gx, gy, size, 0, Math.PI * 2);
-      glitterCtx.fill();
+    ctx.restore();
+
+    // Kapsama ızgarasını güncelle
+    const steps = Math.max(1, Math.ceil(dist / (brushRadius * 0.5)));
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      markGridCovered(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, paintMode);
     }
-    glitterCtx.restore();
   }
 
   /* ==========================================================================
-     10. PARILTI & KONFETİ PARTİKÜL SİSTEMİ (fxCanvas)
+     12. PARILTI & KONFETİ PARTİKÜL SİSTEMİ (fxCanvas)
      ========================================================================== */
   const particles = [];
   let fxRunning = false;
 
   function spawnSparkle(x, y) {
-    if (particles.length > 70) return;
+    if (particles.length > 65) return;
     particles.push({
       type: 'spark',
-      x: x + (Math.random() - 0.5) * 20,
-      y: y + (Math.random() - 0.5) * 20,
+      x: x + (Math.random() - 0.5) * 18,
+      y: y + (Math.random() - 0.5) * 18,
       vx: (Math.random() - 0.5) * 2.2,
       vy: -0.8 - Math.random() * 1.8,
       size: 4 + Math.random() * 4,
       life: 1,
-      decay: 0.045,
+      decay: 0.048,
       color: Math.random() > 0.4 ? '#FFFFFF' : '#FFE600'
     });
     startFxLoop();
@@ -1811,7 +1821,7 @@
 
   function spawnConfettiBurst() {
     const cx = dockLeft / 2;
-    const cy = H * 0.45;
+    const cy = stageH * 0.45;
     const cols = ['#FF2A3C', '#FF7A00', '#FFE600', '#38D348', '#38B6FF', '#8E24AA', '#FF5FA2'];
     for (let i = 0; i < 95; i++) {
       const a = Math.random() * Math.PI * 2;
@@ -1841,7 +1851,7 @@
   }
 
   function tickFx() {
-    fxCtx.clearRect(0, 0, W, H);
+    fxCtx.clearRect(0, 0, stageW, stageH);
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.life -= p.decay;
@@ -1888,27 +1898,13 @@
   }
 
   /* ==========================================================================
-     11. TAMAMLAMA KONTROLÜ VE OTOMATİK SONRAKİ ŞEKLE GEÇİŞ
+     13. TAMAMLAMA KONTROLÜ & OTOMATİK SONRAKİ ŞEKLE GEÇİŞ
      ========================================================================== */
   function checkCompletion() {
     if (isCelebrating) return;
-    const data = paintTrackCtx.getImageData(0, 0, MASK_W, MASK_H).data;
-    let paintedShape = 0;
-    let paintedBg = 0;
-
-    for (let i = 0; i < zoneMap.length; i++) {
-      const z = zoneMap[i];
-      if (z === 0) continue;
-      if (data[i * 4 + 3] > 60) {
-        if (z === 1) paintedShape++;
-        else if (z === 2) paintedBg++;
-      }
-    }
-
-    const shapeRatio = paintedShape / totalShapePx;
-    const bgRatio = paintedBg / totalBgPx;
-
-    if (shapeRatio >= 0.82 && bgRatio >= 0.78) {
+    const shapeRatio = paintedShapeCells / totalShapeCells;
+    const bgRatio = paintedBgCells / totalBgCells;
+    if (shapeRatio >= 0.88 && bgRatio >= 0.84) {
       triggerCelebration();
     }
   }
@@ -1918,8 +1914,7 @@
     isDrawing = false;
     hideActiveCursor();
 
-    const sh = SHAPES[currentShapeIdx];
-    completedSet.add(sh.id);
+    completedSet.add(SHAPES[currentShapeIdx].id);
     saveCompleted();
 
     playChime();
@@ -1932,73 +1927,88 @@
   }
 
   /* ==========================================================================
-     12. DOKUNMATİK & FARE ETKİLEŞİMLERİ + HAREKETLİ BOYA İMLECİ
+     14. KAYA GİBİ SAĞLAM MOBİL DOKUNMATİK ETKİLEŞİMİ (maskAlpha)
      ========================================================================== */
   function moveActiveCursor(x, y) {
     activeCrayonCursor.style.display = 'block';
-    activeCrayonCursor.style.transform = `translate3d(${x - 4}px, ${y - 24}px, 0) rotate(-20deg)`;
+    activeCrayonCursor.style.transform = `translate3d(${x - 4}px, ${y - 22}px, 0) rotate(-20deg)`;
   }
 
   function hideActiveCursor() {
     activeCrayonCursor.style.display = 'none';
   }
 
-  function onPointerDown(e) {
+  stage.addEventListener('pointerdown', (e) => {
     if (isCelebrating || galleryOverlay.classList.contains('open')) return;
-    if (e.clientX >= dockLeft) return; // Palet alanı asla boyamaz
-    if (e.target === btnMenu) return;
+    if (e.target.closest('#topLeftControls') || e.target.closest('#crayonDock')) return;
+
+    const rect = stage.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    if (x >= dockLeft) return;
 
     e.preventDefault();
+    try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+
     activePointerId = e.pointerId;
     isDrawing = true;
     strokeDistAcc = 0;
 
-    const x = e.clientX;
-    const y = e.clientY;
+    // 1x CSS piksel maskesinden %100 kesin şekil/arka plan tespiti
+    const ix = Math.max(0, Math.min(stageW - 1, Math.floor(x)));
+    const iy = Math.max(0, Math.min(stageH - 1, Math.floor(y)));
+    const inside = maskAlpha ? (maskAlpha[(iy * stageW + ix) * 4 + 3] > 0) : false;
 
-    // Şekil içi mi, arka plan mı?
-    shapeCtx.save();
-    shapeCtx.setTransform(1, 0, 0, 1, 0, 0);
-    const inside = shapeCtx.isPointInPath(outerPath, x * DPR, y * DPR);
-    shapeCtx.restore();
-
-    activeZone = inside ? 'shape' : 'bg';
+    paintMode = inside ? 'shape' : 'bg';
     lastPt = { x, y };
 
     moveActiveCursor(x, y);
     drawStrokeSegment(x, y, x + 0.1, y + 0.1);
     spawnSparkle(x, y);
-  }
+  });
 
-  function onPointerMove(e) {
+  stage.addEventListener('pointermove', (e) => {
     if (!isDrawing || e.pointerId !== activePointerId) return;
     e.preventDefault();
 
-    const x = Math.min(e.clientX, dockLeft - 1);
-    const y = e.clientY;
+    const rect = stage.getBoundingClientRect();
+    const x = Math.max(0, Math.min(dockLeft - 1, e.clientX - rect.left));
+    const y = Math.max(0, Math.min(stageH, e.clientY - rect.top));
 
     moveActiveCursor(x, y);
     drawStrokeSegment(lastPt.x, lastPt.y, x, y);
     if (Math.random() < 0.35) spawnSparkle(x, y);
     lastPt = { x, y };
-  }
+  });
 
-  function onPointerUp(e) {
+  function finishStroke(e) {
     if (!isDrawing || e.pointerId !== activePointerId) return;
     isDrawing = false;
     activePointerId = null;
     lastPt = null;
+    try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
     hideActiveCursor();
     checkCompletion();
   }
 
-  shapeCanvas.addEventListener('pointerdown', onPointerDown);
-  window.addEventListener('pointermove', onPointerMove, { passive: false });
-  window.addEventListener('pointerup', onPointerUp);
-  window.addEventListener('pointercancel', onPointerUp);
+  stage.addEventListener('pointerup', finishStroke);
+  stage.addEventListener('pointercancel', finishStroke);
+
+  // Mobilde tuval üzerinde yanlışlıkla sayfa kaydırma / yakınlaştırmayı engelle
+  stage.addEventListener('touchstart', (e) => {
+    if (!e.target.closest('#crayonDock') && !e.target.closest('#topLeftControls')) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  stage.addEventListener('touchmove', (e) => {
+    if (!e.target.closest('#crayonDock')) {
+      e.preventDefault();
+    }
+  }, { passive: false });
 
   /* ==========================================================================
-     13. GALERİ (ALT ALTA KATEGORİLER, YANYANA BÜYÜK DİKDÖRTGEN KARTLAR)
+     15. GALERİ (ALT ALTA KATEGORİLER, YANYANA BÜYÜK DİKDÖRTGEN KARTLAR)
      ========================================================================== */
   let galleryBuilt = false;
   let cardObserver = null;
@@ -2008,7 +2018,7 @@
     cardEl.dataset.rendered = '1';
     const preview = cardEl.querySelector('.card-preview');
     preview.innerHTML = `<svg viewBox="40 40 920 920" xmlns="http://www.w3.org/2000/svg">
-      <path d="${sh.outer}" fill="#FDFCF9" stroke="#18181B" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${sh.outer}" fill="#FFFFFF" stroke="#18181B" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
       ${sh.details ? `<path d="${sh.details}" fill="none" stroke="#18181B" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
     </svg>`;
   }
@@ -2025,8 +2035,7 @@
         entries.forEach(entry => {
           if (entry.isIntersecting) {
             const el = entry.target;
-            const idx = Number(el.dataset.idx);
-            renderCardSVG(el, SHAPES[idx]);
+            renderCardSVG(el, SHAPES[Number(el.dataset.idx)]);
             cardObserver.unobserve(el);
           }
         });
@@ -2036,7 +2045,6 @@
     CATEGORIES.forEach(cat => {
       const catShapes = SHAPES.map((s, i) => ({ s, i })).filter(item => item.s.cat === cat.id);
 
-      // Hızlı geçiş butonu
       const jumpBtn = document.createElement('button');
       jumpBtn.type = 'button';
       jumpBtn.className = 'cat-jump-btn';
@@ -2047,12 +2055,9 @@
       });
       catJumpBar.appendChild(jumpBtn);
 
-      // Kategori bölümü (alt alta)
       const sec = document.createElement('section');
       sec.className = 'cat-section';
       sec.id = `sec_${cat.id}`;
-      sec.dataset.cat = cat.id;
-
       sec.innerHTML = `
         <div class="cat-title-row">
           <div class="cat-title"><span>${cat.icon}</span><span>${cat.title}</span></div>
@@ -2116,7 +2121,10 @@
     galleryOverlay.classList.remove('open');
   }
 
-  btnMenu.addEventListener('click', openGallery);
+  btnMenu.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openGallery();
+  });
   btnCloseGallery.addEventListener('click', closeGallery);
 
   searchInput.addEventListener('input', () => {
@@ -2143,17 +2151,20 @@
   });
 
   /* ==========================================================================
-     14. BAŞLATMA
+     16. BAŞLATMA & EKRAN DÖNDÜRME
      ========================================================================== */
   let resizeTimer = null;
-  window.addEventListener('resize', () => {
+  function scheduleResize() {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => resizeCanvases(true), 120);
-  });
+    resizeTimer = setTimeout(resizeCanvases, 140);
+  }
+
+  window.addEventListener('resize', scheduleResize);
+  window.addEventListener('orientationchange', scheduleResize);
 
   window.addEventListener('load', () => {
     buildCrayonDock();
-    resizeCanvases(true);
+    resizeCanvases();
   });
 })();
 </script>
